@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Câu 18: Gấp góc tấm bìa chữ nhật tìm nếp gấp EF ngắn nhất</title>
+
+  <!-- MathJax CDN hiển thị công thức toán học sắc nét -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      /* Chế độ Chân thực (Bàn cắt thủ công & bìa giấy) */
+      --bg-page: #181c24;
+      --bg-card: #222834;
+      --bg-card-alt: #2b3342;
+      --bg-input: #161a22;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #374151;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #111827;
+      --secondary: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      --header-bg: linear-gradient(135deg, #242b38 0%, #171b24 100%);
+      --badge-bg: rgba(245, 158, 11, 0.16);
+      --badge-text: #fbbf24;
+      --canvas-border: #4b5563;
+      --table-stripe: rgba(255, 255, 255, 0.03);
+    }
+
+    body.mode-textbook {
+      /* Chế độ Sách giáo khoa (GDPT 2018) */
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f1f5f9;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-text: #ffffff;
+      --secondary: #0284c7;
+      --success: #15803d;
+      --danger: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --header-bg: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      --badge-bg: #dbeafe;
+      --badge-text: #1e40af;
+      --canvas-border: #94a3b8;
+      --table-stripe: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* HEADER */
+    .header-card {
+      background: var(--header-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .header-card h1 {
+      font-size: clamp(1.18rem, 2.2vw, 1.62rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .problem-statement {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* CONTROLS */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-mode {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: var(--secondary);
+    }
+
+    .btn-mode:hover {
+      filter: brightness(1.08);
+      border-color: var(--secondary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .spacer {
+      flex: 1;
+      min-width: 8px;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .slider-group {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.87rem;
+      font-weight: 600;
+      gap: 8px;
+    }
+
+    .slider-val {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--bg-input);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.86rem;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    details.custom-params {
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: var(--bg-card-alt);
+    }
+
+    details.custom-params summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--secondary);
+      user-select: none;
+    }
+
+    .custom-params-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      align-items: end;
+    }
+
+    .param-input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .param-input-box input[type="number"] {
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    /* SIMULATION SECTION */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-optimal {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .status-normal {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--secondary);
+      border: 1px solid var(--secondary);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--canvas-border);
+      background: #ffffff;
+    }
+
+    .canvas-wrap-main {
+      aspect-ratio: 16 / 10.5;
+      min-height: 320px;
+    }
+
+    .canvas-wrap-graph {
+      aspect-ratio: 11 / 10.5;
+      min-height: 320px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .canvas-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* INFO & METRICS */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-label {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kpi-box.highlight .kpi-value {
+      color: var(--accent);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--bg-card-alt);
+      font-weight: 700;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: var(--table-stripe);
+    }
+
+    .formula-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+
+    /* SOLUTION */
+    .solution-card {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .solution-card.visible {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .solution-step {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--secondary);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 15px;
+      font-size: 0.94rem;
+      overflow-x: auto;
+    }
+
+    .solution-step h3 {
+      font-size: 0.95rem;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    .bbt-table {
+      width: 100%;
+      max-width: 650px;
+      margin: 10px auto;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .bbt-table th, .bbt-table td {
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+    }
+
+    .final-answer-box {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1.5px solid var(--success);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    /* PEDAGOGY */
+    .pedagogy-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .pedagogy-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pedagogy-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .pedagogy-item details summary {
+      font-size: 0.83rem;
+      color: var(--secondary);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .pedagogy-item details p {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* FOOTER */
+    footer.copyright-footer {
+      text-align: center;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* MODAL EXIT */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrap-main {
+        aspect-ratio: 15 / 10.5;
+      }
+      .canvas-wrap-graph {
+        aspect-ratio: 16 / 10;
+        min-height: 270px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+        gap: 12px;
+      }
+      .btn {
+        font-size: 0.82rem;
+        padding: 8px 11px;
+      }
+      .canvas-wrap-main {
+        min-height: 255px;
+      }
+    }
+  </style>
+</head>
+<body class="mode-realistic">
+  <div class="app-container">
+
+    <!-- 1. HEADER -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="badge-row">
+          <span class="badge">📐 Toán 12 - GDPT 2018</span>
+          <span class="badge">✂️ Gấp giấy &amp; Cực trị hàm số</span>
+          <span class="badge" id="modeBadge">📄 Chế độ: Chân thực</span>
+        </div>
+      </div>
+      <h1>Mô phỏng: Gấp góc tấm bìa hình chữ nhật $ABCD$ tìm độ dài ngắn nhất nếp gấp $EF$</h1>
+      <div class="problem-statement">
+        <strong>Câu 18.</strong> Một tấm bìa phẳng hình chữ nhật $ABCD$ có kích thước $AB = 12\text{ cm}$ và $AD = 20\text{ cm}$. Người ta gấp góc $A$ của tấm bìa sao cho đỉnh $A$ trùng với một điểm $A'$ nằm trên cạnh $BC$, tạo thành một đường nếp gấp là đoạn thẳng $EF$ với $E$ thuộc cạnh $AB$ và $F$ thuộc cạnh $AD$. Độ dài ngắn nhất của đường nếp gấp $EF$ bằng bao nhiêu cm (làm tròn kết quả đến hàng phần mười)?
+      </div>
+    </header>
+
+    <!-- 2. SECTION ĐIỀU KHIỂN -->
+    <section class="controls-card" aria-label="Bảng điều khiển mô phỏng">
+      <div class="btn-toolbar">
+        <button id="btnToggleMode" class="btn btn-mode" type="button">
+          📘 Chuyển sang: Sách giáo khoa
+        </button>
+        <button id="btnPlayPause" class="btn btn-primary" type="button">
+          ▶ Chạy mô phỏng
+        </button>
+        <button id="btnOptimal" class="btn btn-success" type="button" title="Đưa điểm E và A' về đúng vị trí làm EF ngắn nhất">
+          🎯 Vị trí $EF$ ngắn nhất
+        </button>
+        <button id="btnFoldAnim" class="btn" type="button" title="Biểu diễn động tác mở ra / gấp góc A lên A'">
+          📂 Gập / Mở tờ giấy
+        </button>
+        <button id="btnReset" class="btn" type="button">
+          ↺ Đặt lại
+        </button>
+        <button id="btnToggleSolution" class="btn" type="button">
+          📖 Xem Lời giải
+        </button>
+        <div class="spacer"></div>
+        <button id="btnFullscreen" class="btn" type="button">
+          ⛶ Toàn màn hình
+        </button>
+        <button id="btnExit" class="btn btn-danger" type="button">
+          ✖ Thoát và đóng trình duyệt
+        </button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderX">Đoạn $x = AE$ (trên cạnh $AB$)</label>
+            <span class="slider-val" id="valX">9.00 cm</span>
+          </div>
+          <input id="sliderX" type="range" min="6.67" max="12.00" step="0.01" value="9.00" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderFold">Góc gập tờ giấy ($\phi$)</label>
+            <span class="slider-val" id="valFold">180° (Gấp phẳng)</span>
+          </div>
+          <input id="sliderFold" type="range" min="0" max="180" step="1" value="180" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderSpeed">Tốc độ chạy tự động</label>
+            <span class="slider-val" id="valSpeed">1.0×</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkHelpers" checked />
+          Hiện đường đối xứng $AA'$, trung điểm $M$ &amp; ký hiệu vuông góc
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkGhost" checked />
+          Hiện vị trí ban đầu của góc $\triangle AEF$ (nét đứt)
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkAxes" checked />
+          Hiện hệ trục tọa độ $Axy$ &amp; lưới chia cm
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkLabels" checked />
+          Hiện nhãn đỉnh &amp; kích thước
+        </label>
+      </div>
+
+      <details class="custom-params">
+        <summary>⚙️ Mở rộng cho giáo viên: Tùy chỉnh kích thước tấm bìa ($AB,\; AD$)</summary>
+        <div class="custom-params-grid">
+          <div class="param-input-box">
+            <label for="inpAB">Chiều rộng $AB$ (cm)</label>
+            <input id="inpAB" type="number" min="4" max="24" step="1" value="12" />
+          </div>
+          <div class="param-input-box">
+            <label for="inpAD">Chiều dài $AD$ (cm, cần $AD \ge AB$)</label>
+            <input id="inpAD" type="number" min="6" max="36" step="1" value="20" />
+          </div>
+          <button id="btnRestoreDefault" class="btn" type="button">
+            ↩ Khôi phục đề Câu 18 ($12 \times 20\text{ cm}$)
+          </button>
+        </div>
+      </details>
+    </section>
+
+    <!-- 3. SECTION MÔ PHỎNG (CANVAS HÌNH HỌC + ĐỒ THỊ HÀM SỐ) -->
+    <section class="sim-grid" aria-label="Khu vực mô phỏng trực quan">
+      <!-- Canvas mô phỏng gấp bìa -->
+      <div class="canvas-card">
+        <div class="canvas-card-header">
+          <div class="canvas-title">✂️ Mô phỏng 2D thao tác gấp góc tấm bìa chữ nhật $ABCD$</div>
+          <span id="statusPill" class="status-pill status-optimal">★ ĐẠT ĐỘ DÀI NGẮN NHẤT: EF = 15,59 cm</span>
+        </div>
+        <div class="canvas-wrap canvas-wrap-main">
+          <canvas id="paperCanvas"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 <strong>Tương tác:</strong> Rê chuột xem tọa độ $(x, y)$; nhấn giữ và kéo trực tiếp điểm <strong>$A'$</strong> (trên $BC$) hoặc <strong>$E$</strong> (trên $AB$).</span>
+          <span id="mouseCoordText">Tọa độ con trỏ: (—, —) cm</span>
+        </div>
+      </div>
+
+      <!-- Canvas đồ thị hàm số EF(x) -->
+      <div class="canvas-card">
+        <div class="canvas-card-header">
+          <div class="canvas-title">📈 Đồ thị độ dài nếp gấp $EF(x)$ theo $x = AE$</div>
+          <span id="optSummaryBadge" class="badge">Min EF = 9√3 ≈ 15,6 cm</span>
+        </div>
+        <div class="canvas-wrap canvas-wrap-graph">
+          <canvas id="graphCanvas"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 <strong>Tương tác:</strong> Nhấn hoặc kéo chuột ngang trên đồ thị để thay đổi $x = AE$ và theo dõi điểm cực tiểu.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SECTION THÔNG SỐ & CÔNG THỨC -->
+    <section class="info-grid" aria-label="Thông số và công thức toán học">
+      <div class="panel-card">
+        <h2>📊 Bảng thông số thời gian thực</h2>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Đoạn $x = AE$</span>
+            <span class="kpi-value" id="kpiAE">9.00 cm</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Đoạn $EB = 12 - x$</span>
+            <span class="kpi-value" id="kpiEB">3.00 cm</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Đoạn $BA'$</span>
+            <span class="kpi-value" id="kpiBAp">8.49 cm</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Đoạn $y = AF$</span>
+            <span class="kpi-value" id="kpiAF">12.73 cm</span>
+          </div>
+          <div class="kpi-box highlight">
+            <span class="kpi-label">Độ dài nếp gấp $EF$</span>
+            <span class="kpi-value" id="kpiEF">15.59 cm</span>
+          </div>
+          <div class="kpi-box highlight">
+            <span class="kpi-label">Giá trị nhỏ nhất $EF_{\min}$</span>
+            <span class="kpi-value" id="kpiEFmin">15.59 cm</span>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Điểm / Đối tượng</th>
+              <th>Giá trị / Tọa độ hiện tại</th>
+              <th>Ghi chú hình học</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Điểm $E \in AB$</td>
+              <td id="tblE">(0.00; 9.00) cm</td>
+              <td>$EA' = EA = x$ (đối xứng qua $EF$)</td>
+            </tr>
+            <tr>
+              <td>Điểm $F \in AD$</td>
+              <td id="tblF">(12.73; 0.00) cm</td>
+              <td>$FA' = FA = y$ (đối xứng qua $EF$)</td>
+            </tr>
+            <tr>
+              <td>Ảnh đỉnh $A' \in BC$</td>
+              <td id="tblAp">(8.49; 12.00) cm</td>
+              <td>Khoảng chạy hợp lệ: $BA' \in [4;\; 12]\text{ cm}$</td>
+            </tr>
+            <tr>
+              <td>Độ dài $AA'$</td>
+              <td id="tblAAp">14.70 cm</td>
+              <td>$EF$ là đường trung trực của đoạn $AA'$</td>
+            </tr>
+            <tr>
+              <td>Góc nếp gấp $\widehat{AEF}$</td>
+              <td id="tblAngle">54.74°</td>
+              <td>$\triangle EAF \sim \triangle A'BA$ (g.g)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-card">
+        <h2>🧮 Mô hình toán học &amp; Ý nghĩa các biến</h2>
+        <div class="formula-box">
+          Đặt $x = AE$ ($x \in \left[\dfrac{20}{3};\; 12\right]$), với $AB = w = 12\text{ cm}$ và $AD = h = 20\text{ cm}$:
+          $$BA' = \sqrt{EA'^2 - EB^2} = \sqrt{x^2 - (w - x)^2} = \sqrt{w(2x - w)}$$
+          Từ $\triangle EAF \sim \triangle A'BA \implies AF = \dfrac{w \cdot x}{\sqrt{w(2x - w)}}$, suy ra độ dài nếp gấp:
+          $$EF(x) = \sqrt{AE^2 + AF^2} = \sqrt{\frac{2x^3}{2x - w}} = \sqrt{\frac{x^3}{x - 6}}$$
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ký hiệu</th>
+              <th>Đơn vị</th>
+              <th>Ý nghĩa đại lượng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$w = AB$</td>
+              <td>cm</td>
+              <td>Chiều rộng tấm bìa hình chữ nhật (đề bài: $12\text{ cm}$)</td>
+            </tr>
+            <tr>
+              <td>$h = AD$</td>
+              <td>cm</td>
+              <td>Chiều dài tấm bìa hình chữ nhật (đề bài: $20\text{ cm}$)</td>
+            </tr>
+            <tr>
+              <td>$x = AE$</td>
+              <td>cm</td>
+              <td>Khoảng cách từ đỉnh $A$ đến đầu mút $E$ của nếp gấp trên cạnh $AB$</td>
+            </tr>
+            <tr>
+              <td>$y = AF$</td>
+              <td>cm</td>
+              <td>Khoảng cách từ đỉnh $A$ đến đầu mút $F$ của nếp gấp trên cạnh $AD$</td>
+            </tr>
+            <tr>
+              <td>$t = BA'$</td>
+              <td>cm</td>
+              <td>Khoảng cách từ đỉnh $B$ tới vị trí $A'$ mà đỉnh $A$ gập trùng lên</td>
+            </tr>
+            <tr>
+              <td>$EF$</td>
+              <td>cm</td>
+              <td>Độ dài đường nếp gấp cần tìm giá trị nhỏ nhất</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. SECTION LỜI GIẢI CHI TIẾT (ẨN/HIỆN) -->
+    <section id="solutionSection" class="panel-card solution-card" aria-label="Lời giải chi tiết">
+      <h2>📖 Lời giải chi tiết (Chuẩn chương trình Toán 12 - GDPT 2018)</h2>
+
+      <div class="solution-step">
+        <h3>Bước 1: Biểu diễn các đoạn thẳng theo ẩn $x = AE$ và tìm điều kiện</h3>
+        <p>
+          Đặt $AE = x\text{ (cm)}$. Do $E$ nằm trên cạnh $AB$ và phép gấp là phép đối xứng trục qua $EF$ nên $EA' = EA = x$, $FA' = FA$, $EB = 12 - x$, và $EF \perp AA'$.
+        </p>
+        <p style="margin-top:6px;">
+          Xét tam giác vuông $EBA'$ vuông tại $B$, ta có $EA' > EB \Leftrightarrow x > 12 - x \Leftrightarrow x > 6$, và:
+          $$BA' = \sqrt{EA'^2 - EB^2} = \sqrt{x^2 - (12 - x)^2} = \sqrt{24x - 144} = 2\sqrt{6(x - 6)}.$$
+        </p>
+        <p style="margin-top:6px;">
+          Vì $EF \perp AA'$ nên $\widehat{AEF} = \widehat{BA'A}$ (cùng phụ với $\widehat{BAA'}$). Do đó hai tam giác vuông $\triangle EAF$ và $\triangle A'BA$ đồng dạng (g.g), suy ra:
+          $$\frac{AF}{BA} = \frac{AE}{BA'} \implies AF = \frac{12x}{\sqrt{24x - 144}} = \frac{6x}{\sqrt{6(x - 6)}}.$$
+        </p>
+        <p style="margin-top:6px;">
+          Điều kiện để $F$ thuộc cạnh $AD$ là $AF \le AD = 20$:
+          $$\frac{6x}{\sqrt{6(x - 6)}} \le 20 \iff 36x^2 \le 400 \cdot 6(x - 6) \iff 3x^2 - 200x + 1200 \le 0 \iff \frac{20}{3} \le x \le 60.$$
+          Kết hợp với $E \in AB$ ($x \le 12$) và $BA' = \sqrt{24x - 144} \le 12 < 20$, tập xác định của $x$ là:
+          $$x \in \left[\frac{20}{3};\; 12\right].$$
+        </p>
+      </div>
+
+      <div class="solution-step">
+        <h3>Bước 2: Lập hàm số mục tiêu $EF^2$ và tìm cực tiểu bằng đạo hàm</h3>
+        <p>
+          Xét tam giác vuông $EAF$ vuông tại $A$, ta có:
+          $$EF^2 = AE^2 + AF^2 = x^2 + \frac{36x^2}{6(x - 6)} = x^2 + \frac{6x^2}{x - 6} = \frac{x^3}{x - 6}.$$
+          Xét hàm số $g(x) = \dfrac{x^3}{x - 6}$ trên đoạn $\left[\dfrac{20}{3};\; 12\right]$. Đạo hàm:
+          $$g'(x) = \frac{3x^2(x - 6) - x^3}{(x - 6)^2} = \frac{2x^2(x - 9)}{(x - 6)^2}.$$
+          Cho $g'(x) = 0 \Leftrightarrow x = 9 \in \left[\dfrac{20}{3};\; 12\right]$.
+        </p>
+      </div>
+
+      <div class="solution-step">
+        <h3>Bước 3: Bảng biến thiên và kết luận</h3>
+        <table class="bbt-table">
+          <thead>
+            <tr>
+              <th>$x$</th>
+              <th>$\dfrac{20}{3} \approx 6{,}67$</th>
+              <th></th>
+              <th>$9$</th>
+              <th></th>
+              <th>$12$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$g'(x)$</td>
+              <td></td>
+              <td>$-$</td>
+              <td>$0$</td>
+              <td>$+$</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>$g(x) = EF^2$</td>
+              <td>$\dfrac{4000}{9} \approx 444{,}4$</td>
+              <td>$\searrow$</td>
+              <td><strong>$243$</strong></td>
+              <td>$\nearrow$</td>
+              <td>$288$</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:6px;">
+          Suy ra $\min\limits_{x \in \left[\frac{20}{3};\, 12\right]} EF^2 = g(9) = 243$, đạt được khi $AE = 9\text{ cm}$ (tức $AE = \dfrac{3}{4}AB$, $BA' = 6\sqrt{2}\text{ cm}$, $AF = 9\sqrt{2}\text{ cm}$).
+          Do đó độ dài ngắn nhất của đường nếp gấp $EF$ là:
+          $$EF_{\min} = \sqrt{243} = 9\sqrt{3} \approx 15{,}588\text{ cm} \approx 15{,}6\text{ cm}.$$
+        </p>
+      </div>
+
+      <div class="final-answer-box">
+        ✅ Đáp số: Độ dài ngắn nhất của đường nếp gấp $EF$ là $9\sqrt{3}\text{ cm} \approx \mathbf{15{,}6\text{ cm}}$.
+      </div>
+    </section>
+
+    <!-- 6. SECTION GỢI Ý SƯ PHẠM CHO GIÁO VIÊN -->
+    <section class="panel-card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2>👩‍🏫 Gợi ý câu hỏi thảo luận &amp; khai thác sư phạm trên lớp</h2>
+      <div class="pedagogy-list">
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 1 (Bản chất hình học của phép gấp): Vì sao khi gấp đỉnh $A$ trùng lên $A'$, ta luôn có $EA' = EA$, $FA' = FA$ và $EF \perp AA'$?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Bấm nút <strong>"Gập / Mở tờ giấy"</strong> hoặc kéo thanh trượt góc gập $\phi$ từ $0^\circ \to 180^\circ$. Học sinh thấy rõ tam giác $AEF$ quay đối xứng quanh bản lề $EF$ để trở thành $\triangle A'EF$, do đó $EF$ chính là đường trung trực của đoạn $AA'$.</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 2 (Miền xác định thực tế): Khi kéo điểm $A'$ tiến gần về $B$ ($BA' \to 0$), vì sao điểm $F$ lại bị trượt ra ngoài cạnh $AD$? Đoạn $BA'$ nhỏ nhất có thể là bao nhiêu?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Khi $A'$ càng gần $B$, đường trung trực $EF$ càng nằm ngang nên cắt đường thẳng $AD$ càng xa $A$. Điểm $F$ chỉ nằm trên đoạn $AD$ khi $AF \le 20\text{ cm}$, ứng với vị trí biên $F \equiv D$ (lúc đó $DA' = DA = 20 \Rightarrow BA' = AD - \sqrt{AD^2 - AB^2}$? Cẩn thận: $FA' = FA = 20$ tại $F \equiv D \Rightarrow CA' = \sqrt{20^2 - 12^2} = 16 \Rightarrow BA' = 20 - 16 = 4\text{ cm}$!).</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 3 (Tỉ lệ vàng trong bài toán gấp góc): Nếu giữ nguyên $AD = 20\text{ cm}$ và thay đổi $AB$ (ví dụ $AB = 8\text{ cm}$ hoặc $10\text{ cm}$), tỉ số $\dfrac{AE}{AB}$ tại vị trí $EF$ ngắn nhất có thay đổi không?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Mở mục <strong>"Tùy chỉnh kích thước"</strong> cho học sinh thử nghiệm! Miễn là tấm bìa đủ dài ($AD \ge \frac{3\sqrt{2}}{4}AB \approx 1{,}06\,AB$), điểm cực tiểu luôn nằm tại đúng tỷ lệ đẹp $AE = \dfrac{3}{4}AB$ và $EF_{\min} = \dfrac{3\sqrt{3}}{4}AB$ — hoàn toàn không phụ thuộc vào chiều dài $AD$!</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 4 (Trường hợp đặc biệt - Hình vuông): Điều gì xảy ra nếu tấm bìa là hình vuông ($AB = AD = 12\text{ cm}$)? Khi đó $AE$ tối ưu có còn bằng $\frac{3}{4}AB = 9\text{ cm}$ nữa không?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Cho học sinh nhập $AB = 12$, $AD = 12$ vào phần tùy chỉnh! Khi là hình vuông, điều kiện $F \in AD$ buộc $t = BA' = 12$ ($A' \equiv C$, $E \equiv B$, $F \equiv D$), chỉ còn duy nhất 1 cách gấp là gấp theo đường chéo $BD = 12\sqrt{2} \approx 16{,}97\text{ cm}$.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CHÂN TRANG BẢN QUYỀN BẮT BUỘC -->
+  <footer class="copyright-footer">
+    © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+  </footer>
+
+  <!-- MODAL THOÁT -->
+  <div class="modal-backdrop" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Thoát mô phỏng</h3>
+      <p id="exitModalMsg" style="font-size:0.92rem; color: var(--text-muted);">
+        Bạn có chắc chắn muốn thoát mô phỏng và đóng cửa sổ/tab trình duyệt này không?
+      </p>
+      <div class="modal-actions">
+        <button id="btnCancelExit" class="btn" type="button">Ở lại</button>
+        <button id="btnConfirmExit" class="btn btn-danger" type="button">Đóng ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ================== TRẠNG THÁI MÔ PHỎNG ==================
+      // Hệ trục đặt gốc tại A(0, 0):
+      // B(0, w), C(h, w), D(h, 0) với w = AB = 12, h = AD = 20
+      const state = {
+        mode: 'realistic', // 'realistic' | 'textbook'
+        w: 12.0,           // AB
+        h: 20.0,           // AD
+        x: 9.0,            // AE (trên AB)
+        foldDeg: 180,      // góc gập từ 0 (mở phẳng) đến 180 (gấp sát hoàn toàn)
+        playing: false,
+        playDir: 1,
+        foldAnimActive: false,
+        foldAnimTarget: 0,
+        speed: 1.0,
+        showHelpers: true,
+        showGhost: true,
+        showAxes: true,
+        showLabels: true,
+        hoverWorld: null,
+        draggingMode: null, // 'Ap' | 'E' | 'graph' | null
+        xMin: 20 / 3,
+        xMax: 12.0,
+        xOpt: 9.0,
+        EFmin: 9 * Math.sqrt(3)
+      };
+
+      // ================== DOM ELEMENTS ==================
+      const body = document.body;
+      const paperCanvas = document.getElementById('paperCanvas');
+      const graphCanvas = document.getElementById('graphCanvas');
+      const ctxP = paperCanvas.getContext('2d');
+      const ctxG = graphCanvas.getContext('2d');
+
+      const btnToggleMode = document.getElementById('btnToggleMode');
+      const modeBadge = document.getElementById('modeBadge');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnOptimal = document.getElementById('btnOptimal');
+      const btnFoldAnim = document.getElementById('btnFoldAnim');
+      const btnReset = document.getElementById('btnReset');
+      const btnToggleSolution = document.getElementById('btnToggleSolution');
+      const solutionSection = document.getElementById('solutionSection');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnExit = document.getElementById('btnExit');
+
+      const sliderX = document.getElementById('sliderX');
+      const sliderFold = document.getElementById('sliderFold');
+      const sliderSpeed = document.getElementById('sliderSpeed');
+      const valX = document.getElementById('valX');
+      const valFold = document.getElementById('valFold');
+      const valSpeed = document.getElementById('valSpeed');
+
+      const chkHelpers = document.getElementById('chkHelpers');
+      const chkGhost = document.getElementById('chkGhost');
+      const chkAxes = document.getElementById('chkAxes');
+      const chkLabels = document.getElementById('chkLabels');
+
+      const inpAB = document.getElementById('inpAB');
+      const inpAD = document.getElementById('inpAD');
+      const btnRestoreDefault = document.getElementById('btnRestoreDefault');
+
+      const statusPill = document.getElementById('statusPill');
+      const optSummaryBadge = document.getElementById('optSummaryBadge');
+      const mouseCoordText = document.getElementById('mouseCoordText');
+
+      const kpiAE = document.getElementById('kpiAE');
+      const kpiEB = document.getElementById('kpiEB');
+      const kpiBAp = document.getElementById('kpiBAp');
+      const kpiAF = document.getElementById('kpiAF');
+      const kpiEF = document.getElementById('kpiEF');
+      const kpiEFmin = document.getElementById('kpiEFmin');
+
+      const tblE = document.getElementById('tblE');
+      const tblF = document.getElementById('tblF');
+      const tblAp = document.getElementById('tblAp');
+      const tblAAp = document.getElementById('tblAAp');
+      const tblAngle = document.getElementById('tblAngle');
+
+      const exitModal = document.getElementById('exitModal');
+      const exitModalMsg = document.getElementById('exitModalMsg');
+      const btnCancelExit = document.getElementById('btnCancelExit');
+      const btnConfirmExit = document.getElementById('btnConfirmExit');
+
+      // ================== TOÁN HỌC CỐT LÕI ==================
+      function EF_of_x(x, w = state.w) {
+        const denom = 2 * x - w;
+        if (denom <= 1e-9) return Infinity;
+        return Math.sqrt((2 * x * x * x) / denom);
+      }
+
+      function computeDomainAndOptimum() {
+        const { w, h } = state;
+        // Điều kiện F thuộc AD: t = BA' >= h - sqrt(h^2 - w^2), và E thuộc AB: t <= w
+        const disc = Math.max(0, h * h - w * w);
+        const tMin = h - Math.sqrt(disc);
+        const xMin = (w * w + tMin * tMin) / (2 * w);
+        const xMax = w;
+
+        state.xMin = Math.min(xMin, xMax);
+        state.xMax = xMax;
+
+        // Điểm dừng tự do là 3w/4
+        const xCrit = 0.75 * w;
+        if (xCrit >= state.xMin && xCrit <= state.xMax) {
+          state.xOpt = xCrit;
+        } else {
+          // Nếu h quá gần w, hàm đồng biến trên [xMin, xMax] -> cực tiểu ở biên xMin
+          state.xOpt = state.xMin;
+        }
+        state.EFmin = EF_of_x(state.xOpt, w);
+
+        sliderX.min = state.xMin.toFixed(4);
+        sliderX.max = state.xMax.toFixed(4);
+        if (state.x < state.xMin || state.x > state.xMax) {
+          state.x = state.xOpt;
+        }
+        sliderX.value = state.x.toFixed(4);
+      }
+
+      function computeGeometry(xVal = state.x) {
+        const { w, h, foldDeg } = state;
+        const x = Math.max(state.xMin, Math.min(state.xMax, xVal));
+        const eb = w - x;
+        const t = Math.sqrt(Math.max(0, w * (2 * x - w))); // BA'
+        const y = t > 1e-7 ? (w * x) / t : h;              // AF
+        const EF = Math.hypot(x, y);
+        const AAp = Math.hypot(t, w);
+        const angleAEF = Math.atan2(y, x) * 180 / Math.PI;
+
+        // Tọa độ các điểm trong hệ A(0,0), B(0,w), C(h,w), D(h,0)
+        const A = { x: 0, y: 0 };
+        const B = { x: 0, y: w };
+        const C = { x: h, y: w };
+        const D = { x: h, y: 0 };
+        const E = { x: 0, y: x };
+        const F = { x: y, y: 0 };
+        const Ap = { x: t, y: w };
+        const M = { x: t / 2, y: w / 2 };
+
+        // Hình chiếu của đỉnh A khi gập góc phi (0..180 độ)
+        const phi = foldDeg * Math.PI / 180;
+        const cPhi = Math.cos(phi);
+        const sPhi = Math.sin(phi);
+        // A_fold = M + cos(phi)*(A - M)
+        const Afold = {
+          x: M.x + cPhi * (A.x - M.x),
+          y: M.y + cPhi * (A.y - M.y)
+        };
+        // Độ cao nâng khỏi mặt giấy (tạo hiệu ứng bóng khi gập)
+        const liftZ = sPhi * (AAp / 2);
+
+        return { x, eb, t, y, EF, AAp, angleAEF, A, B, C, D, E, F, Ap, M, Afold, phi, sPhi, liftZ };
+      }
+
+      // ================== QUẢN LÝ CANVAS DPI ==================
+      function resizeCanvasToDisplaySize(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const cw = Math.max(200, Math.round(rect.width * dpr));
+        const ch = Math.max(200, Math.round(rect.height * dpr));
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        return { width: rect.width, height: rect.height, dpr };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 1.6, headLen = 8, doubleHead = false) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const head = (x, y, ang) => {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - headLen * Math.cos(ang - 0.38), y - headLen * Math.sin(ang - 0.38));
+          ctx.lineTo(x - headLen * Math.cos(ang + 0.38), y - headLen * Math.sin(ang + 0.38));
+          ctx.closePath();
+          ctx.fill();
+        };
+        head(x2, y2, angle);
+        if (doubleHead) head(x1, y1, angle + Math.PI);
+        ctx.restore();
+      }
+
+      function drawPillLabel(ctx, text, x, y, bg, fg, borderColor = null, font = 'bold 12px Segoe UI, sans-serif') {
+        ctx.save();
+        ctx.font = font;
+        const m = ctx.measureText(text);
+        const padX = 6;
+        const bw = m.width + padX * 2;
+        const bh = 18;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 5);
+        ctx.fill();
+        if (borderColor) {
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      // ================== BIẾN ĐỔI TỌA ĐỘ CANVAS CHÍNH ==================
+      function getPaperTransform(cssW, cssH) {
+        const padLeft = 58;
+        const padRight = 40;
+        const padTop = 44;
+        const padBottom = 50;
+        const availW = Math.max(80, cssW - padLeft - padRight);
+        const availH = Math.max(80, cssH - padTop - padBottom);
+        const scale = Math.min(availW / (state.h + 1.8), availH / (state.w + 1.8));
+        const paperWpx = state.h * scale;
+        const paperHpx = state.w * scale;
+        const originX = padLeft + (availW - paperWpx) * 0.42;
+        const originY = cssH - padBottom - (availH - paperHpx) * 0.35;
+
+        return {
+          scale, originX, originY,
+          maxWorldX: (cssW - padRight - originX) / scale,
+          maxWorldY: (originY - padTop) / scale,
+          toScreen(wx, wy) {
+            return { x: originX + wx * scale, y: originY - wy * scale };
+          },
+          toWorld(sx, sy) {
+            return { x: (sx - originX) / scale, y: (originY - sy) / scale };
+          }
+        };
+      }
+
+      // ================== VẼ CANVAS CHÍNH (TẤM BÌA GẤP GÓC) ==================
+      function drawPaper() {
+        const { width: W, height: H, dpr } = resizeCanvasToDisplaySize(paperCanvas);
+        ctxP.save();
+        ctxP.scale(dpr, dpr);
+
+        const tf = getPaperTransform(W, H);
+        const g = computeGeometry();
+        const isReal = state.mode === 'realistic';
+        const { w, h } = state;
+
+        // 1. NỀN BÀN CẮT / NỀN TRANG SÁCH
+        if (isReal) {
+          // Mặt bàn cắt thủ công xanh rêu tối
+          const bgGrad = ctxP.createLinearGradient(0, 0, W, H);
+          bgGrad.addColorStop(0, '#132a2e');
+          bgGrad.addColorStop(1, '#0e1f24');
+          ctxP.fillStyle = bgGrad;
+          ctxP.fillRect(0, 0, W, H);
+        } else {
+          ctxP.fillStyle = '#ffffff';
+          ctxP.fillRect(0, 0, W, H);
+        }
+
+        // 2. LƯỚI & HỆ TRỤC TỌA ĐỘ Axy
+        const sA = tf.toScreen(g.A.x, g.A.y);
+        const sB = tf.toScreen(g.B.x, g.B.y);
+        const sC = tf.toScreen(g.C.x, g.C.y);
+        const sD = tf.toScreen(g.D.x, g.D.y);
+        const sE = tf.toScreen(g.E.x, g.E.y);
+        const sF = tf.toScreen(g.F.x, g.F.y);
+        const sAp = tf.toScreen(g.Ap.x, g.Ap.y);
+        const sM = tf.toScreen(g.M.x, g.M.y);
+        const sAfold = tf.toScreen(g.Afold.x, g.Afold.y);
+
+        if (state.showAxes) {
+          ctxP.save();
+          ctxP.strokeStyle = isReal ? 'rgba(94, 234, 212, 0.11)' : 'rgba(148, 163, 184, 0.32)';
+          ctxP.lineWidth = 0.85;
+          const xMaxGrid = Math.ceil(tf.maxWorldX);
+          const yMaxGrid = Math.ceil(tf.maxWorldY);
+          for (let gx = -1; gx <= xMaxGrid; gx += 1) {
+            const p1 = tf.toScreen(gx, -1);
+            const p2 = tf.toScreen(gx, yMaxGrid);
+            ctxP.beginPath(); ctxP.moveTo(p1.x, p1.y); ctxP.lineTo(p2.x, p2.y); ctxP.stroke();
+          }
+          for (let gy = -1; gy <= yMaxGrid; gy += 1) {
+            const p1 = tf.toScreen(-1, gy);
+            const p2 = tf.toScreen(xMaxGrid, gy);
+            ctxP.beginPath(); ctxP.moveTo(p1.x, p1.y); ctxP.lineTo(p2.x, p2.y); ctxP.stroke();
+          }
+
+          // Trục Ax (dọc AD), Ay (dọc AB)
+          const axisColor = isReal ? 'rgba(203, 213, 225, 0.85)' : '#0f172a';
+          const xEnd = tf.toScreen(h + 1.5, 0);
+          const yEnd = tf.toScreen(0, w + 1.5);
+          drawArrow(ctxP, sA.x, sA.y, xEnd.x, sA.y, axisColor, 1.6, 8);
+          drawArrow(ctxP, sA.x, sA.y, sA.x, yEnd.y, axisColor, 1.6, 8);
+
+          // Vạch chia số cm
+          ctxP.fillStyle = axisColor;
+          ctxP.font = '10.5px Consolas, monospace';
+          const tickStep = tf.scale < 22 ? 4 : 2;
+          ctxP.textAlign = 'center';
+          ctxP.textBaseline = 'top';
+          for (let gx = tickStep; gx <= Math.ceil(h); gx += tickStep) {
+            const p = tf.toScreen(gx, 0);
+            ctxP.beginPath(); ctxP.moveTo(p.x, p.y - 3); ctxP.lineTo(p.x, p.y + 4); ctxP.strokeStyle = axisColor; ctxP.stroke();
+            ctxP.fillText(String(gx), p.x, p.y + 6);
+          }
+          ctxP.textAlign = 'right';
+          ctxP.textBaseline = 'middle';
+          for (let gy = tickStep; gy <= Math.ceil(w); gy += tickStep) {
+            const p = tf.toScreen(0, gy);
+            ctxP.beginPath(); ctxP.moveTo(p.x - 4, p.y); ctxP.lineTo(p.x + 3, p.y); ctxP.strokeStyle = axisColor; ctxP.stroke();
+            ctxP.fillText(String(gy), p.x - 7, p.y);
+          }
+
+          ctxP.font = 'bold 12px Segoe UI, sans-serif';
+          ctxP.textAlign = 'left';
+          ctxP.textBaseline = 'top';
+          ctxP.fillText('x (cm)', xEnd.x - 24, sA.y + 18);
+          ctxP.textAlign = 'left';
+          ctxP.textBaseline = 'bottom';
+          ctxP.fillText('y (cm)', sA.x + 8, yEnd.y - 2);
+          ctxP.restore();
+        }
+
+        // 3. PHẦN BÌA CÒN LẠI (ĐA GIÁC E - B - C - D - F)
+        ctxP.save();
+        if (isReal) {
+          ctxP.shadowColor = 'rgba(0, 0, 0, 0.45)';
+          ctxP.shadowBlur = 16;
+          ctxP.shadowOffsetX = 5;
+          ctxP.shadowOffsetY = 7;
+        }
+        ctxP.beginPath();
+        ctxP.moveTo(sE.x, sE.y);
+        ctxP.lineTo(sB.x, sB.y);
+        ctxP.lineTo(sC.x, sC.y);
+        ctxP.lineTo(sD.x, sD.y);
+        ctxP.lineTo(sF.x, sF.y);
+        ctxP.closePath();
+
+        if (isReal) {
+          // Mặt trên giấy bìa màu kem ngà ấm
+          const paperGrad = ctxP.createLinearGradient(sB.x, sB.y, sD.x, sD.y);
+          paperGrad.addColorStop(0, '#fef3c7');
+          paperGrad.addColorStop(0.55, '#fde68a');
+          paperGrad.addColorStop(1, '#f7d674');
+          ctxP.fillStyle = paperGrad;
+          ctxP.fill();
+          ctxP.shadowColor = 'transparent';
+          ctxP.strokeStyle = '#92400e';
+          ctxP.lineWidth = 2;
+          ctxP.stroke();
+        } else {
+          // Sách giáo khoa: nền xanh rất nhạt, nét viền đen chuẩn
+          ctxP.fillStyle = '#eff6ff';
+          ctxP.fill();
+          ctxP.strokeStyle = '#0f172a';
+          ctxP.lineWidth = 2;
+          ctxP.stroke();
+        }
+        ctxP.restore();
+
+        // 4. VỊ TRÍ BAN ĐẦU CỦA GÓC A (NÉT ĐỨT)
+        if (state.showGhost && state.foldDeg > 2) {
+          ctxP.save();
+          ctxP.beginPath();
+          ctxP.moveTo(sE.x, sE.y);
+          ctxP.lineTo(sA.x, sA.y);
+          ctxP.lineTo(sF.x, sF.y);
+          ctxP.strokeStyle = isReal ? 'rgba(254, 243, 199, 0.55)' : '#64748b';
+          ctxP.lineWidth = 1.6;
+          ctxP.setLineDash([6, 5]);
+          ctxP.stroke();
+          ctxP.setLineDash([]);
+
+          // Ký hiệu góc vuông tại A
+          const sq = Math.min(12, tf.scale * 0.55);
+          ctxP.strokeStyle = isReal ? 'rgba(254, 243, 199, 0.5)' : '#64748b';
+          ctxP.lineWidth = 1.2;
+          ctxP.beginPath();
+          ctxP.moveTo(sA.x + sq, sA.y);
+          ctxP.lineTo(sA.x + sq, sA.y - sq);
+          ctxP.lineTo(sA.x, sA.y - sq);
+          ctxP.stroke();
+          ctxP.restore();
+        }
+
+        // 5. TAM GIÁC GÓC GẤP (A_fold - E - F)
+        ctxP.save();
+        if (isReal) {
+          // Đổ bóng mềm của lá giấy lật đè lên mặt bìa
+          ctxP.shadowColor = `rgba(0, 0, 0, ${0.22 + 0.28 * (1 - g.sPhi * 0.3)})`;
+          ctxP.shadowBlur = 8 + g.liftZ * 1.4;
+          ctxP.shadowOffsetX = 3 + g.liftZ * 0.35;
+          ctxP.shadowOffsetY = 4 + g.liftZ * 0.45;
+        }
+
+        ctxP.beginPath();
+        ctxP.moveTo(sE.x, sE.y);
+        ctxP.lineTo(sAfold.x, sAfold.y);
+        ctxP.lineTo(sF.x, sF.y);
+        ctxP.closePath();
+
+        if (isReal) {
+          if (state.foldDeg >= 90) {
+            // Đã lật sang mặt sau: màu kraft/nâu cam ấm tương phản rõ với mặt trước
+            const backGrad = ctxP.createLinearGradient(sAfold.x, sAfold.y, sM.x, sM.y);
+            backGrad.addColorStop(0, '#d97706');
+            backGrad.addColorStop(0.5, '#ea8c25');
+            backGrad.addColorStop(1, '#b45309');
+            ctxP.fillStyle = backGrad;
+          } else {
+            // Đang nhấc lên (< 90 độ): vẫn thấy mặt trước nhưng có hiệu ứng ánh sáng
+            const frontLift = ctxP.createLinearGradient(sAfold.x, sAfold.y, sM.x, sM.y);
+            frontLift.addColorStop(0, '#fffbeb');
+            frontLift.addColorStop(1, '#fcd34d');
+            ctxP.fillStyle = frontLift;
+          }
+          ctxP.fill();
+          ctxP.shadowColor = 'transparent';
+          ctxP.strokeStyle = '#78350f';
+          ctxP.lineWidth = 2;
+          ctxP.stroke();
+        } else {
+          // Chế độ Sách giáo khoa: tô màu xanh dương trong suốt vừa phải
+          ctxP.fillStyle = state.foldDeg >= 90 ? 'rgba(37, 99, 235, 0.20)' : 'rgba(14, 165, 233, 0.14)';
+          ctxP.fill();
+          ctxP.strokeStyle = '#1d4ed8';
+          ctxP.lineWidth = 2;
+          ctxP.stroke();
+        }
+        ctxP.restore();
+
+        // Ký hiệu góc vuông tại A' (khi gập phẳng)
+        if (state.foldDeg > 170) {
+          const v1x = (sE.x - sAp.x);
+          const v1y = (sE.y - sAp.y);
+          const l1 = Math.hypot(v1x, v1y) || 1;
+          const v2x = (sF.x - sAp.x);
+          const v2y = (sF.y - sAp.y);
+          const l2 = Math.hypot(v2x, v2y) || 1;
+          const sq = Math.min(11, tf.scale * 0.5);
+          const u1x = (v1x / l1) * sq, u1y = (v1y / l1) * sq;
+          const u2x = (v2x / l2) * sq, u2y = (v2y / l2) * sq;
+          ctxP.save();
+          ctxP.strokeStyle = isReal ? '#fef3c7' : '#1d4ed8';
+          ctxP.lineWidth = 1.4;
+          ctxP.beginPath();
+          ctxP.moveTo(sAp.x + u1x, sAp.y + u1y);
+          ctxP.lineTo(sAp.x + u1x + u2x, sAp.y + u1y + u2y);
+          ctxP.lineTo(sAp.x + u2x, sAp.y + u2y);
+          ctxP.stroke();
+          ctxP.restore();
+        }
+
+        // 6. ĐƯỜNG PHỤ ĐỐI XỨNG AA' & KÝ HIỆU VUÔNG GÓC TẠI M
+        if (state.showHelpers) {
+          ctxP.save();
+          ctxP.strokeStyle = isReal ? '#38bdf8' : '#7c3aed';
+          ctxP.lineWidth = 1.6;
+          ctxP.setLineDash([6, 4]);
+          ctxP.beginPath();
+          ctxP.moveTo(sA.x, sA.y);
+          ctxP.lineTo(sAp.x, sAp.y);
+          ctxP.stroke();
+          ctxP.setLineDash([]);
+
+          // Ký hiệu vuông góc tại M giữa AA' và EF
+          const ux = (sAp.x - sA.x) / (Math.hypot(sAp.x - sA.x, sAp.y - sA.y) || 1);
+          const uy = (sAp.y - sA.y) / (Math.hypot(sAp.x - sA.x, sAp.y - sA.y) || 1);
+          const vx = (sF.x - sE.x) / (Math.hypot(sF.x - sE.x, sF.y - sE.y) || 1);
+          const vy = (sF.y - sE.y) / (Math.hypot(sF.x - sE.x, sF.y - sE.y) || 1);
+          const sq = 9;
+          ctxP.strokeStyle = isReal ? '#38bdf8' : '#7c3aed';
+          ctxP.lineWidth = 1.4;
+          ctxP.beginPath();
+          ctxP.moveTo(sM.x + ux * sq, sM.y + uy * sq);
+          ctxP.lineTo(sM.x + ux * sq + vx * sq, sM.y + uy * sq + vy * sq);
+          ctxP.lineTo(sM.x + vx * sq, sM.y + vy * sq);
+          ctxP.stroke();
+
+          // Điểm M
+          ctxP.fillStyle = isReal ? '#38bdf8' : '#7c3aed';
+          ctxP.beginPath();
+          ctxP.arc(sM.x, sM.y, 3.6, 0, Math.PI * 2);
+          ctxP.fill();
+          if (state.showLabels) {
+            drawPillLabel(ctxP, 'M', sM.x + 14, sM.y - 12,
+              isReal ? 'rgba(15,23,42,0.86)' : '#f5f3ff',
+              isReal ? '#38bdf8' : '#6d28d9',
+              null, 'bold 11px Segoe UI, sans-serif');
+          }
+          ctxP.restore();
+        }
+
+        // 7. ĐƯỜNG NẾP GẤP EF (NỔI BẬT)
+        const isOpt = Math.abs(g.x - state.xOpt) < 0.08;
+        ctxP.save();
+        ctxP.strokeStyle = isOpt ? '#16a34a' : '#ef4444';
+        ctxP.lineWidth = 3.4;
+        ctxP.lineCap = 'round';
+        ctxP.beginPath();
+        ctxP.moveTo(sE.x, sE.y);
+        ctxP.lineTo(sF.x, sF.y);
+        ctxP.stroke();
+        ctxP.restore();
+
+        // 8. KÍCH THƯỚC & NHÃN ĐỈNH
+        if (state.showLabels) {
+          const dimColor = isReal ? '#fbbf24' : '#0f172a';
+          // Kích thước AB (bên trái)
+          const xDimL = sA.x - 32;
+          drawArrow(ctxP, xDimL, sA.y - 2, xDimL, sB.y + 2, dimColor, 1.3, 6, true);
+          drawPillLabel(ctxP, `${w.toFixed(0)} cm`, xDimL, (sA.y + sB.y) / 2,
+            isReal ? 'rgba(15,23,42,0.9)' : '#ffffff', dimColor, dimColor, 'bold 11px Segoe UI, sans-serif');
+
+          // Kích thước AD (bên trên hoặc dưới)
+          const yDimT = sB.y - 26;
+          drawArrow(ctxP, sB.x + 2, yDimT, sC.x - 2, yDimT, dimColor, 1.3, 6, true);
+          drawPillLabel(ctxP, `BC = AD = ${h.toFixed(0)} cm`, (sB.x + sC.x) / 2, yDimT,
+            isReal ? 'rgba(15,23,42,0.9)' : '#ffffff', dimColor, dimColor, 'bold 11px Segoe UI, sans-serif');
+
+          // Nhãn độ dài EF ở gần giữa đoạn EF
+          const midEFx = (sE.x + sF.x) / 2;
+          const midEFy = (sE.y + sF.y) / 2;
+          drawPillLabel(
+            ctxP,
+            `EF = ${g.EF.toFixed(2).replace('.', ',')} cm`,
+            midEFx + 16,
+            midEFy + 18,
+            isOpt ? '#16a34a' : '#dc2626',
+            '#ffffff',
+            '#ffffff',
+            'bold 11.5px Segoe UI, sans-serif'
+          );
+
+          // Nhãn các đỉnh A, B, C, D
+          const bgCorner = isReal ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.94)';
+          const fgCorner = isReal ? '#f8fafc' : '#0f172a';
+          drawPillLabel(ctxP, 'A', sA.x - 14, sA.y + 14, bgCorner, fgCorner);
+          drawPillLabel(ctxP, 'B', sB.x - 14, sB.y - 12, bgCorner, fgCorner);
+          drawPillLabel(ctxP, 'C', sC.x + 14, sC.y - 12, bgCorner, fgCorner);
+          drawPillLabel(ctxP, 'D', sD.x + 14, sD.y + 14, bgCorner, fgCorner);
+
+          // Điểm kéo tương tác E, F, A'
+          const drawHandle = (sp, text, color, ox, oy, radius = 6) => {
+            ctxP.save();
+            ctxP.fillStyle = color;
+            ctxP.beginPath();
+            ctxP.arc(sp.x, sp.y, radius, 0, Math.PI * 2);
+            ctxP.fill();
+            ctxP.strokeStyle = '#ffffff';
+            ctxP.lineWidth = 2;
+            ctxP.stroke();
+            drawPillLabel(ctxP, text, sp.x + ox, sp.y + oy,
+              isReal ? 'rgba(15,23,42,0.92)' : '#ffffff', color, color, 'bold 11.5px Segoe UI, sans-serif');
+            ctxP.restore();
+          };
+
+          drawHandle(sE, `E (AE=${g.x.toFixed(1).replace('.', ',')})`, '#ef4444', -42, 0, 6.5);
+          drawHandle(sF, `F (AF=${g.y.toFixed(1).replace('.', ',')})`, '#f59e0b', 0, 22, 5.5);
+          drawHandle(sAp, `A' (BA'=${g.t.toFixed(1).replace('.', ',')})`, '#22c55e', 0, -20, 7);
+        }
+
+        // 9. RÊ CHUỘT ĐỌC TỌA ĐỘ
+        if (state.hoverWorld && state.hoverWorld.x >= -0.5 && state.hoverWorld.y >= -0.5 &&
+            state.hoverWorld.x <= h + 1.5 && state.hoverWorld.y <= w + 1.5) {
+          const sp = tf.toScreen(state.hoverWorld.x, state.hoverWorld.y);
+          ctxP.save();
+          ctxP.strokeStyle = isReal ? 'rgba(250, 204, 21, 0.5)' : 'rgba(29, 78, 216, 0.35)';
+          ctxP.lineWidth = 1;
+          ctxP.setLineDash([4, 4]);
+          ctxP.beginPath();
+          ctxP.moveTo(sp.x, sp.y); ctxP.lineTo(sp.x, sA.y);
+          ctxP.moveTo(sp.x, sp.y); ctxP.lineTo(sA.x, sp.y);
+          ctxP.stroke();
+          ctxP.setLineDash([]);
+          ctxP.fillStyle = isReal ? '#facc15' : '#1d4ed8';
+          ctxP.beginPath();
+          ctxP.arc(sp.x, sp.y, 3.8, 0, Math.PI * 2);
+          ctxP.fill();
+          ctxP.restore();
+        }
+
+        ctxP.restore();
+      }
+
+      // ================== VẼ ĐỒ THỊ HÀM SỐ EF(x) ==================
+      function getGraphTransform(cssW, cssH) {
+        const padLeft = 52;
+        const padRight = 22;
+        const padTop = 28;
+        const padBottom = 42;
+        const xLo = Math.max(state.w * 0.5 + 0.15, state.xMin - 0.35);
+        const xHi = state.xMax + 0.4;
+        const efAtMin = EF_of_x(state.xMin, state.w);
+        const efAtMax = EF_of_x(state.xMax, state.w);
+        const yMin = Math.max(0, Math.floor(state.EFmin - 2.2));
+        const yMax = Math.ceil(Math.max(efAtMin, efAtMax, state.EFmin + 4) + 1.5);
+
+        const plotW = Math.max(80, cssW - padLeft - padRight);
+        const plotH = Math.max(80, cssH - padTop - padBottom);
+
+        return {
+          padLeft, padRight, padTop, padBottom, plotW, plotH,
+          xLo, xHi, yMin, yMax,
+          toScreen(xv, yv) {
+            const sx = padLeft + ((xv - xLo) / (xHi - xLo)) * plotW;
+            const sy = padTop + plotH - ((yv - yMin) / (yMax - yMin)) * plotH;
+            return { x: sx, y: sy };
+          },
+          toX(sx) {
+            const frac = (sx - padLeft) / plotW;
+            return Math.max(state.xMin, Math.min(state.xMax, xLo + frac * (xHi - xLo)));
+          }
+        };
+      }
+
+      function drawGraph() {
+        const { width: W, height: H, dpr } = resizeCanvasToDisplaySize(graphCanvas);
+        ctxG.save();
+        ctxG.scale(dpr, dpr);
+
+        const tf = getGraphTransform(W, H);
+        const isReal = state.mode === 'realistic';
+        const g = computeGeometry();
+
+        // 1. Nền
+        ctxG.fillStyle = isReal ? '#131922' : '#ffffff';
+        ctxG.fillRect(0, 0, W, H);
+
+        const gridColor = isReal ? 'rgba(148, 163, 184, 0.16)' : '#e2e8f0';
+        const axisColor = isReal ? '#cbd5e1' : '#0f172a';
+        const textColor = isReal ? '#cbd5e1' : '#334155';
+
+        // 2. Vùng miền xác định hợp lệ [xMin, xMax]
+        const pDomL = tf.toScreen(state.xMin, tf.yMin);
+        const pDomR = tf.toScreen(state.xMax, tf.yMin);
+        ctxG.fillStyle = isReal ? 'rgba(56, 189, 248, 0.08)' : 'rgba(37, 99, 235, 0.06)';
+        ctxG.fillRect(pDomL.x, tf.padTop, Math.max(0, pDomR.x - pDomL.x), tf.plotH);
+
+        // 3. Lưới tọa độ
+        ctxG.save();
+        ctxG.strokeStyle = gridColor;
+        ctxG.lineWidth = 1;
+        const xStartTick = Math.ceil(tf.xLo);
+        const xStep = Math.max(1, Math.round((tf.xHi - tf.xLo) / 5));
+        for (let xv = xStartTick; xv <= tf.xHi; xv += xStep) {
+          const p1 = tf.toScreen(xv, tf.yMin);
+          const p2 = tf.toScreen(xv, tf.yMax);
+          ctxG.beginPath(); ctxG.moveTo(p1.x, p1.y); ctxG.lineTo(p2.x, p2.y); ctxG.stroke();
+        }
+        const yStep = Math.max(1, Math.round((tf.yMax - tf.yMin) / 6));
+        for (let yv = Math.ceil(tf.yMin); yv <= tf.yMax; yv += yStep) {
+          const p1 = tf.toScreen(tf.xLo, yv);
+          const p2 = tf.toScreen(tf.xHi, yv);
+          ctxG.beginPath(); ctxG.moveTo(p1.x, p1.y); ctxG.lineTo(p2.x, p2.y); ctxG.stroke();
+        }
+        ctxG.restore();
+
+        // 4. Vẽ đường cong EF(x)
+        ctxG.save();
+        ctxG.beginPath();
+        ctxG.rect(tf.padLeft, tf.padTop, tf.plotW, tf.plotH);
+        ctxG.clip();
+
+        // Phần nét mờ ngoài miền [xMin, xMax]
+        ctxG.strokeStyle = isReal ? 'rgba(148, 163, 184, 0.35)' : '#cbd5e1';
+        ctxG.lineWidth = 1.6;
+        ctxG.setLineDash([4, 4]);
+        ctxG.beginPath();
+        let started = false;
+        const samples = 180;
+        for (let i = 0; i <= samples; i++) {
+          const xv = tf.xLo + (i / samples) * (tf.xHi - tf.xLo);
+          const yv = EF_of_x(xv, state.w);
+          if (yv <= tf.yMax + 8) {
+            const sp = tf.toScreen(xv, yv);
+            if (!started) { ctxG.moveTo(sp.x, sp.y); started = true; }
+            else { ctxG.lineTo(sp.x, sp.y); }
+          }
+        }
+        ctxG.stroke();
+        ctxG.setLineDash([]);
+
+        // Phần đường cong hợp lệ trên [xMin, xMax]
+        if (state.xMax > state.xMin + 1e-4) {
+          ctxG.strokeStyle = isReal ? '#38bdf8' : '#1d4ed8';
+          ctxG.lineWidth = 2.8;
+          ctxG.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const xv = state.xMin + (i / 140) * (state.xMax - state.xMin);
+            const yv = EF_of_x(xv, state.w);
+            const sp = tf.toScreen(xv, yv);
+            if (i === 0) ctxG.moveTo(sp.x, sp.y);
+            else ctxG.lineTo(sp.x, sp.y);
+          }
+          ctxG.stroke();
+        }
+
+        // Đường biên miền xác định xMin và xMax
+        ctxG.strokeStyle = isReal ? 'rgba(245, 158, 11, 0.45)' : 'rgba(217, 119, 6, 0.45)';
+        ctxG.lineWidth = 1.2;
+        ctxG.setLineDash([4, 4]);
+        ctxG.beginPath();
+        ctxG.moveTo(pDomL.x, tf.padTop); ctxG.lineTo(pDomL.x, pDomL.y);
+        ctxG.moveTo(pDomR.x, tf.padTop); ctxG.lineTo(pDomR.x, pDomR.y);
+        ctxG.stroke();
+        ctxG.setLineDash([]);
+
+        // Điểm cực tiểu (xOpt, EFmin)
+        const sOpt = tf.toScreen(state.xOpt, state.EFmin);
+        const sOptX = tf.toScreen(state.xOpt, tf.yMin);
+        const sOptY = tf.toScreen(tf.xLo, state.EFmin);
+        ctxG.strokeStyle = '#f59e0b';
+        ctxG.lineWidth = 1.3;
+        ctxG.setLineDash([4, 4]);
+        ctxG.beginPath();
+        ctxG.moveTo(sOpt.x, sOpt.y); ctxG.lineTo(sOptX.x, sOptX.y);
+        ctxG.moveTo(sOpt.x, sOpt.y); ctxG.lineTo(sOptY.x, sOptY.y);
+        ctxG.stroke();
+        ctxG.setLineDash([]);
+
+        ctxG.fillStyle = '#f59e0b';
+        ctxG.beginPath();
+        ctxG.arc(sOpt.x, sOpt.y, 5.5, 0, Math.PI * 2);
+        ctxG.fill();
+        ctxG.strokeStyle = '#ffffff';
+        ctxG.lineWidth = 1.5;
+        ctxG.stroke();
+
+        drawPillLabel(
+          ctxG,
+          `Min (${state.xOpt.toFixed(2).replace('.', ',')}; ${state.EFmin.toFixed(2).replace('.', ',')} cm)`,
+          Math.min(tf.padLeft + tf.plotW - 66, Math.max(tf.padLeft + 66, sOpt.x)),
+          sOpt.y + 22,
+          isReal ? 'rgba(245, 158, 11, 0.2)' : '#fef3c7',
+          isReal ? '#fbbf24' : '#92400e',
+          '#f59e0b',
+          'bold 11px Segoe UI, sans-serif'
+        );
+
+        // Điểm động hiện tại (x, EF)
+        const sCur = tf.toScreen(g.x, g.EF);
+        const isOpt = Math.abs(g.x - state.xOpt) < 0.08;
+        ctxG.strokeStyle = isOpt ? 'rgba(34, 197, 94, 0.65)' : 'rgba(239, 68, 68, 0.55)';
+        ctxG.lineWidth = 1.5;
+        ctxG.beginPath();
+        ctxG.moveTo(sCur.x, tf.padTop);
+        ctxG.lineTo(sCur.x, tf.padTop + tf.plotH);
+        ctxG.stroke();
+
+        ctxG.fillStyle = isOpt ? '#22c55e' : '#ef4444';
+        ctxG.beginPath();
+        ctxG.arc(sCur.x, sCur.y, 6.8, 0, Math.PI * 2);
+        ctxG.fill();
+        ctxG.strokeStyle = '#ffffff';
+        ctxG.lineWidth = 2;
+        ctxG.stroke();
+        ctxG.restore();
+
+        // 5. Hệ trục tọa độ đồ thị
+        const pBL = tf.toScreen(tf.xLo, tf.yMin);
+        const pBR = tf.toScreen(tf.xHi, tf.yMin);
+        const pTL = tf.toScreen(tf.xLo, tf.yMax);
+        drawArrow(ctxG, pBL.x, pBL.y, pBR.x + 12, pBR.y, axisColor, 1.8, 8);
+        drawArrow(ctxG, pBL.x, pBL.y, pTL.x, pTL.y - 12, axisColor, 1.8, 8);
+
+        ctxG.fillStyle = textColor;
+        ctxG.font = '11px Consolas, monospace';
+        ctxG.textAlign = 'center';
+        ctxG.textBaseline = 'top';
+        for (let xv = xStartTick; xv <= tf.xHi; xv += xStep) {
+          const p = tf.toScreen(xv, tf.yMin);
+          ctxG.fillText(String(xv), p.x, p.y + 6);
+        }
+        ctxG.textAlign = 'right';
+        ctxG.textBaseline = 'middle';
+        for (let yv = Math.ceil(tf.yMin); yv <= tf.yMax; yv += yStep) {
+          const p = tf.toScreen(tf.xLo, yv);
+          ctxG.fillText(String(yv), p.x - 7, p.y);
+        }
+
+        ctxG.font = 'bold 12px Segoe UI, sans-serif';
+        ctxG.fillStyle = axisColor;
+        ctxG.textAlign = 'right';
+        ctxG.textBaseline = 'top';
+        ctxG.fillText('x = AE (cm)', pBR.x + 14, pBR.y + 20);
+        ctxG.textAlign = 'left';
+        ctxG.textBaseline = 'bottom';
+        ctxG.fillText('EF (cm)', pTL.x + 8, pTL.y - 4);
+
+        ctxG.restore();
+      }
+
+      // ================== CẬP NHẬT UI ==================
+      function updateUI() {
+        const g = computeGeometry();
+        const isOpt = Math.abs(g.x - state.xOpt) < 0.08;
+
+        valX.textContent = `${g.x.toFixed(2)} cm`;
+        valFold.textContent = state.foldDeg === 180 ? '180° (Gấp phẳng)' : (state.foldDeg === 0 ? '0° (Mở phẳng)' : `${state.foldDeg.toFixed(0)}°`);
+        valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+
+        kpiAE.textContent = `${g.x.toFixed(2)} cm`;
+        kpiEB.textContent = `${g.eb.toFixed(2)} cm`;
+        kpiBAp.textContent = `${g.t.toFixed(2)} cm`;
+        kpiAF.textContent = `${g.y.toFixed(2)} cm`;
+        kpiEF.textContent = `${g.EF.toFixed(2)} cm`;
+        kpiEFmin.textContent = `${state.EFmin.toFixed(2)} cm`;
+
+        optSummaryBadge.textContent = `Cực tiểu: EF_min ≈ ${state.EFmin.toFixed(2).replace('.', ',')} cm (làm tròn: ${state.EFmin.toFixed(1).replace('.', ',')} cm)`;
+
+        if (isOpt) {
+          statusPill.className = 'status-pill status-optimal';
+          statusPill.textContent = `★ ĐẠT NGẮN NHẤT: EF = ${g.EF.toFixed(2).replace('.', ',')} cm (≈ ${g.EF.toFixed(1).replace('.', ',')} cm)`;
+        } else {
+          const diff = g.EF - state.EFmin;
+          statusPill.className = 'status-pill status-normal';
+          statusPill.textContent = `EF = ${g.EF.toFixed(2).replace('.', ',')} cm (dài hơn min +${diff.toFixed(2).replace('.', ',')} cm)`;
+        }
+
+        tblE.textContent = `(0.00; ${g.x.toFixed(2)}) cm`;
+        tblF.textContent = `(${g.y.toFixed(2)}; 0.00) cm`;
+        tblAp.textContent = `(${g.t.toFixed(2)}; ${state.w.toFixed(2)}) cm`;
+        tblAAp.textContent = `${g.AAp.toFixed(2)} cm`;
+        tblAngle.textContent = `${g.angleAEF.toFixed(2)}°`;
+      }
+
+      function renderAll() {
+        drawPaper();
+        drawGraph();
+        updateUI();
+      }
+
+      // ================== ANIMATION LOOP ==================
+      let lastTs = 0;
+      function animate(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        let changed = false;
+
+        if (state.playing && state.xMax > state.xMin + 1e-4) {
+          const span = state.xMax - state.xMin;
+          state.x += state.playDir * (span * 0.28 * state.speed) * dt;
+          if (state.x >= state.xMax) {
+            state.x = state.xMax;
+            state.playDir = -1;
+          } else if (state.x <= state.xMin) {
+            state.x = state.xMin;
+            state.playDir = 1;
+          }
+          sliderX.value = state.x.toFixed(4);
+          changed = true;
+        }
+
+        if (state.foldAnimActive) {
+          const step = 190 * dt;
+          if (state.foldDeg < state.foldAnimTarget) {
+            state.foldDeg = Math.min(state.foldAnimTarget, state.foldDeg + step);
+          } else {
+            state.foldDeg = Math.max(state.foldAnimTarget, state.foldDeg - step);
+          }
+          sliderFold.value = Math.round(state.foldDeg);
+          if (Math.abs(state.foldDeg - state.foldAnimTarget) < 0.5) {
+            state.foldDeg = state.foldAnimTarget;
+            state.foldAnimActive = false;
+          }
+          changed = true;
+        }
+
+        if (changed) renderAll();
+        requestAnimationFrame(animate);
+      }
+
+      // ================== SỰ KIỆN ĐIỀU KHIỂN ==================
+      btnToggleMode.addEventListener('click', () => {
+        if (state.mode === 'realistic') {
+          state.mode = 'textbook';
+          body.classList.remove('mode-realistic');
+          body.classList.add('mode-textbook');
+          btnToggleMode.textContent = '📄 Chuyển sang: Chân thực';
+          modeBadge.textContent = '📘 Chế độ: Sách giáo khoa';
+        } else {
+          state.mode = 'realistic';
+          body.classList.remove('mode-textbook');
+          body.classList.add('mode-realistic');
+          btnToggleMode.textContent = '📘 Chuyển sang: Sách giáo khoa';
+          modeBadge.textContent = '📄 Chế độ: Chân thực';
+        }
+        renderAll();
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? '⏸ Tạm dừng' : '▶ Chạy mô phỏng';
+      });
+
+      btnOptimal.addEventListener('click', () => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        state.x = state.xOpt;
+        state.foldDeg = 180;
+        sliderX.value = state.x.toFixed(4);
+        sliderFold.value = '180';
+        renderAll();
+      });
+
+      btnFoldAnim.addEventListener('click', () => {
+        state.foldAnimTarget = state.foldDeg > 90 ? 0 : 180;
+        state.foldAnimActive = true;
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.playing = false;
+        state.foldAnimActive = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        state.w = 12.0;
+        state.h = 20.0;
+        inpAB.value = '12';
+        inpAD.value = '20';
+        computeDomainAndOptimum();
+        state.x = state.xOpt;
+        state.foldDeg = 180;
+        state.speed = 1.0;
+        sliderX.value = state.x.toFixed(4);
+        sliderFold.value = '180';
+        sliderSpeed.value = '1.0';
+        renderAll();
+      });
+
+      btnToggleSolution.addEventListener('click', () => {
+        const isShown = solutionSection.classList.toggle('visible');
+        btnToggleSolution.textContent = isShown ? '🙈 Ẩn Lời giải' : '📖 Xem Lời giải';
+        if (isShown) {
+          solutionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([solutionSection]);
+          }
+        }
+      });
+
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            btnFullscreen.textContent = '🗗 Thoát toàn màn hình';
+          } else {
+            await document.exitFullscreen();
+            btnFullscreen.textContent = '⛶ Toàn màn hình';
+          }
+        } catch (err) {
+          alert('Trình duyệt hiện tại không hỗ trợ hoặc đang chặn chế độ Toàn màn hình.');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+        setTimeout(renderAll, 80);
+      });
+
+      btnExit.addEventListener('click', () => {
+        exitModalMsg.textContent = 'Bạn có chắc chắn muốn thoát mô phỏng và đóng cửa sổ/tab trình duyệt này không?';
+        exitModal.classList.add('open');
+      });
+
+      btnCancelExit.addEventListener('click', () => exitModal.classList.remove('open'));
+
+      btnConfirmExit.addEventListener('click', () => {
+        window.open('', '_self');
+        window.close();
+        setTimeout(() => {
+          exitModalMsg.textContent = 'Trình duyệt vì lý do bảo mật không cho phép trang tự đóng. Bạn hãy nhấn Ctrl + W (hoặc Alt + F4 / nút X của tab) để đóng nhé!';
+        }, 180);
+      });
+
+      sliderX.addEventListener('input', (e) => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        state.x = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      sliderFold.addEventListener('input', (e) => {
+        state.foldAnimActive = false;
+        state.foldDeg = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      sliderSpeed.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+      });
+
+      chkHelpers.addEventListener('change', (e) => { state.showHelpers = e.target.checked; renderAll(); });
+      chkGhost.addEventListener('change', (e) => { state.showGhost = e.target.checked; renderAll(); });
+      chkAxes.addEventListener('change', (e) => { state.showAxes = e.target.checked; renderAll(); });
+      chkLabels.addEventListener('change', (e) => { state.showLabels = e.target.checked; renderAll(); });
+
+      function applyCustomParams() {
+        let w = parseFloat(inpAB.value);
+        let h = parseFloat(inpAD.value);
+        if (isNaN(w) || w < 4) w = 4;
+        if (isNaN(h) || h < w) {
+          h = w;
+          inpAD.value = h;
+        }
+        state.w = w;
+        state.h = h;
+        computeDomainAndOptimum();
+        state.x = state.xOpt;
+        sliderX.value = state.x.toFixed(4);
+        renderAll();
+      }
+
+      inpAB.addEventListener('change', applyCustomParams);
+      inpAD.addEventListener('change', applyCustomParams);
+      btnRestoreDefault.addEventListener('click', () => {
+        inpAB.value = '12';
+        inpAD.value = '20';
+        applyCustomParams();
+      });
+
+      // ================== TƯƠNG TÁC CHUỘT / CẢM ỨNG ==================
+      function getPointerPos(canvas, e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top, rect };
+      }
+
+      paperCanvas.addEventListener('pointerdown', (e) => {
+        const pos = getPointerPos(paperCanvas, e);
+        const tf = getPaperTransform(pos.rect.width, pos.rect.height);
+        const g = computeGeometry();
+        const sE = tf.toScreen(g.E.x, g.E.y);
+        const sAp = tf.toScreen(g.Ap.x, g.Ap.y);
+        const dE = Math.hypot(pos.x - sE.x, pos.y - sE.y);
+        const dAp = Math.hypot(pos.x - sAp.x, pos.y - sAp.y);
+
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        paperCanvas.setPointerCapture(e.pointerId);
+
+        // Quyết định đang kéo điểm E (dọc AB) hay kéo điểm A' (dọc BC)
+        if (dE < dAp && dE < 46) {
+          state.draggingMode = 'E';
+        } else {
+          state.draggingMode = 'Ap';
+        }
+        handlePaperDrag(pos);
+      });
+
+      function handlePaperDrag(pos) {
+        const tf = getPaperTransform(pos.rect.width, pos.rect.height);
+        const wpt = tf.toWorld(pos.x, pos.y);
+        if (state.draggingMode === 'E') {
+          state.x = Math.max(state.xMin, Math.min(state.xMax, wpt.y));
+        } else if (state.draggingMode === 'Ap') {
+          const tMin = state.h - Math.sqrt(Math.max(0, state.h * state.h - state.w * state.w));
+          const tClamped = Math.max(tMin, Math.min(state.w, wpt.x));
+          state.x = (state.w * state.w + tClamped * tClamped) / (2 * state.w);
+        }
+        sliderX.value = state.x.toFixed(4);
+        renderAll();
+      }
+
+      paperCanvas.addEventListener('pointermove', (e) => {
+        const pos = getPointerPos(paperCanvas, e);
+        const tf = getPaperTransform(pos.rect.width, pos.rect.height);
+        const wpt = tf.toWorld(pos.x, pos.y);
+        state.hoverWorld = wpt;
+        if (wpt.x >= -0.2 && wpt.y >= -0.2 && wpt.x <= state.h + 1 && wpt.y <= state.w + 1) {
+          mouseCoordText.textContent = `Tọa độ con trỏ: (${wpt.x.toFixed(2)}; ${wpt.y.toFixed(2)}) cm`;
+        } else {
+          mouseCoordText.textContent = 'Tọa độ con trỏ: (—, —) cm';
+        }
+        if (state.draggingMode === 'E' || state.draggingMode === 'Ap') {
+          handlePaperDrag(pos);
+        } else {
+          drawPaper();
+        }
+      });
+
+      paperCanvas.addEventListener('pointerup', () => { state.draggingMode = null; });
+      paperCanvas.addEventListener('pointerleave', () => {
+        state.hoverWorld = null;
+        mouseCoordText.textContent = 'Tọa độ con trỏ: (—, —) cm';
+        if (!state.draggingMode) drawPaper();
+      });
+
+      // Tương tác trên đồ thị
+      function handleGraphDrag(pos) {
+        const tf = getGraphTransform(pos.rect.width, pos.rect.height);
+        state.x = tf.toX(pos.x);
+        sliderX.value = state.x.toFixed(4);
+        renderAll();
+      }
+
+      graphCanvas.addEventListener('pointerdown', (e) => {
+        state.draggingMode = 'graph';
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        graphCanvas.setPointerCapture(e.pointerId);
+        handleGraphDrag(getPointerPos(graphCanvas, e));
+      });
+
+      graphCanvas.addEventListener('pointermove', (e) => {
+        if (state.draggingMode === 'graph') {
+          handleGraphDrag(getPointerPos(graphCanvas, e));
+        }
+      });
+
+      graphCanvas.addEventListener('pointerup', () => { state.draggingMode = null; });
+
+      window.addEventListener('resize', renderAll);
+
+      // ================== KHỞI CHẠY ==================
+      computeDomainAndOptimum();
+      state.x = state.xOpt;
+      sliderX.value = state.x.toFixed(4);
+      renderAll();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

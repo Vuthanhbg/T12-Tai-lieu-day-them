@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Câu 18: Di chuyển tấm thép qua khúc cua hành lang chữ L</title>
+
+  <!-- MathJax CDN (tự động hiển thị công thức sắc nét khi có mạng, vẫn hoạt động bình thường khi ngoại tuyến) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      /* Mặc định: Chế độ Chân thực (Industrial Workshop) */
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-alt: #263449;
+      --bg-input: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #0f172a;
+      --secondary: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --header-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      --badge-bg: rgba(245, 158, 11, 0.16);
+      --badge-text: #fbbf24;
+      --canvas-border: #475569;
+      --table-stripe: rgba(255, 255, 255, 0.03);
+    }
+
+    body.mode-textbook {
+      /* Chế độ Sách giáo khoa (GDPT 2018) */
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f1f5f9;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-text: #ffffff;
+      --secondary: #0369a1;
+      --success: #15803d;
+      --danger: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --header-bg: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      --badge-bg: #dbeafe;
+      --badge-text: #1e40af;
+      --canvas-border: #94a3b8;
+      --table-stripe: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* HEADER */
+    .header-card {
+      background: var(--header-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .header-card h1 {
+      font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .problem-statement {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* TOOLBAR / CONTROLS */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-mode {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: var(--secondary);
+    }
+
+    .btn-mode:hover {
+      filter: brightness(1.08);
+      border-color: var(--secondary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .spacer {
+      flex: 1;
+      min-width: 8px;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .slider-group {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      gap: 8px;
+    }
+
+    .slider-val {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--bg-input);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.86rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* CUSTOM PARAMS ACCORDION */
+    details.custom-params {
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: var(--bg-card-alt);
+    }
+
+    details.custom-params summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--secondary);
+      user-select: none;
+    }
+
+    .custom-params-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      align-items: end;
+    }
+
+    .param-input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .param-input-box input[type="number"] {
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    /* SIMULATION SECTION */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .status-fail {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--canvas-border);
+      background: #ffffff;
+    }
+
+    .canvas-wrap-main {
+      aspect-ratio: 16 / 11;
+      min-height: 320px;
+    }
+
+    .canvas-wrap-graph {
+      aspect-ratio: 11 / 11;
+      min-height: 320px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .canvas-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* METRICS & FORMULA SECTION */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-label {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kpi-box.highlight .kpi-value {
+      color: var(--accent);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--bg-card-alt);
+      font-weight: 700;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: var(--table-stripe);
+    }
+
+    .formula-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+
+    /* SOLUTION SECTION */
+    .solution-card {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .solution-card.visible {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .solution-step {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--secondary);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 15px;
+      font-size: 0.94rem;
+      overflow-x: auto;
+    }
+
+    .solution-step h3 {
+      font-size: 0.95rem;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    .bbt-table {
+      width: 100%;
+      max-width: 640px;
+      margin: 10px auto;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .bbt-table th, .bbt-table td {
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+    }
+
+    .final-answer-box {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1.5px solid var(--success);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    /* PEDAGOGY SECTION */
+    .pedagogy-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .pedagogy-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pedagogy-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .pedagogy-item details summary {
+      font-size: 0.83rem;
+      color: var(--secondary);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .pedagogy-item details p {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* FOOTER */
+    footer.copyright-footer {
+      text-align: center;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* MODAL FOR EXIT FALLBACK */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 980px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrap-main {
+        aspect-ratio: 14 / 11;
+      }
+      .canvas-wrap-graph {
+        aspect-ratio: 16 / 10;
+        min-height: 270px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+        gap: 12px;
+      }
+      .btn {
+        font-size: 0.82rem;
+        padding: 8px 11px;
+      }
+      .canvas-wrap-main {
+        min-height: 260px;
+      }
+    }
+  </style>
+</head>
+<body class="mode-realistic">
+  <div class="app-container" id="appRoot">
+
+    <!-- 1. HEADER -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="badge-row">
+          <span class="badge">📐 Toán 12 - GDPT 2018</span>
+          <span class="badge">⚙️ Ứng dụng Đạo hàm &amp; GTLN–GTNN</span>
+          <span class="badge" id="modeBadge">🏭 Chế độ: Chân thực</span>
+        </div>
+      </div>
+      <h1>Mô phỏng: Di chuyển tấm thép phẳng hình chữ nhật qua khúc cua hành lang chữ L</h1>
+      <div class="problem-statement">
+        <strong>Câu 18.</strong> Trong một nhà xưởng công nghiệp có một khúc cua hành lang hình chữ $L$ được tạo bởi hai nhánh hành lang thẳng vuông góc với nhau, lần lượt có chiều rộng là $3{,}5\text{ m}$ và $7\text{ m}$. Người ta cần di chuyển một tấm thép phẳng hình chữ nhật có bề rộng bằng $1\text{ m}$ đi qua khúc cua này sao cho tấm thép luôn giữ ở tư thế nằm ngang (song song với mặt sàn nhà xưởng). Chiều dài lớn nhất có thể của tấm thép để đi lọt qua khúc cua hành lang bằng bao nhiêu mét?
+      </div>
+    </header>
+
+    <!-- 2. SECTION ĐIỀU KHIỂN -->
+    <section class="controls-card" aria-label="Bảng điều khiển mô phỏng">
+      <div class="btn-toolbar">
+        <button id="btnToggleMode" class="btn btn-mode" type="button" title="Chuyển đổi giữa chế độ Chân thực và Sách giáo khoa">
+          📘 Chuyển sang: Sách giáo khoa
+        </button>
+        <button id="btnPlayPause" class="btn btn-primary" type="button">
+          ▶ Chạy mô phỏng
+        </button>
+        <button id="btnCritical" class="btn btn-success" type="button" title="Đưa tấm thép tới đúng góc tới hạn hẹp nhất">
+          🎯 Góc tới hạn $\theta_0$
+        </button>
+        <button id="btnReset" class="btn" type="button">
+          ↺ Đặt lại
+        </button>
+        <button id="btnToggleSolution" class="btn" type="button">
+          📖 Xem Lời giải
+        </button>
+        <div class="spacer"></div>
+        <button id="btnFullscreen" class="btn" type="button" title="Bật/tắt chế độ trình chiếu toàn màn hình">
+          ⛶ Toàn màn hình
+        </button>
+        <button id="btnExit" class="btn btn-danger" type="button" title="Thoát và đóng tab trình duyệt">
+          ✖ Thoát và đóng trình duyệt
+        </button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderTheta">Góc nghiêng tấm thép ($\theta$)</label>
+            <span class="slider-val" id="valTheta">53.1°</span>
+          </div>
+          <input id="sliderTheta" type="range" min="0" max="90" step="0.1" value="53.13" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderLength">Chiều dài tấm thép ($L$)</label>
+            <span class="slider-val" id="valLength">12.50 m</span>
+          </div>
+          <input id="sliderLength" type="range" min="5" max="15.5" step="0.1" value="12.5" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderSpeed">Tốc độ chuyển động</label>
+            <span class="slider-val" id="valSpeed">1.0×</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkHelpers" checked />
+          Hiện đường phụ &amp; tam giác vuông cắt góc ($w\tan\theta,\; w\cot\theta$)
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkAxes" checked />
+          Hiện hệ trục tọa độ $Oxy$ &amp; lưới chia mét
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkLabels" checked />
+          Hiện nhãn kích thước &amp; tên đỉnh
+        </label>
+      </div>
+
+      <details class="custom-params">
+        <summary>⚙️ Mở rộng cho giáo viên: Tùy chỉnh kích thước hành lang ($a, b, w$)</summary>
+        <div class="custom-params-grid">
+          <div class="param-input-box">
+            <label for="inpA">Bề rộng nhánh đứng $a$ (m)</label>
+            <input id="inpA" type="number" min="1.5" max="10" step="0.5" value="3.5" />
+          </div>
+          <div class="param-input-box">
+            <label for="inpB">Bề rộng nhánh ngang $b$ (m)</label>
+            <input id="inpB" type="number" min="1.5" max="12" step="0.5" value="7.0" />
+          </div>
+          <div class="param-input-box">
+            <label for="inpW">Bề rộng tấm thép $w$ (m)</label>
+            <input id="inpW" type="number" min="0" max="3" step="0.1" value="1.0" />
+          </div>
+          <button id="btnRestoreDefaultParams" class="btn" type="button">
+            ↩ Khôi phục đề Câu 18 ($3{,}5;\; 7;\; 1$)
+          </button>
+        </div>
+      </details>
+    </section>
+
+    <!-- 3. SECTION MÔ PHỎNG (CANVAS CHÍNH + ĐỒ THỊ HÀM SỐ) -->
+    <section class="sim-grid" aria-label="Khu vực mô phỏng trực quan">
+      <!-- Canvas mô phỏng 2D hành lang -->
+      <div class="canvas-card">
+        <div class="canvas-card-header">
+          <div class="canvas-title">🧭 Mô phỏng hình học 2D khúc cua hành lang chữ $L$</div>
+          <span id="statusPill" class="status-pill status-ok">✓ ĐI LỌT QUA KHÚC CUA</span>
+        </div>
+        <div class="canvas-wrap canvas-wrap-main">
+          <canvas id="corridorCanvas"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 <strong>Tương tác:</strong> Rê chuột để đọc tọa độ $(x, y)$; nhấn giữ và kéo trực tiếp trên hình để xoay góc $\theta$.</span>
+          <span id="mouseCoordText">Tọa độ con trỏ: (—, —) m</span>
+        </div>
+      </div>
+
+      <!-- Canvas đồ thị hàm số L(theta) -->
+      <div class="canvas-card">
+        <div class="canvas-card-header">
+          <div class="canvas-title">📈 Đồ thị hàm số $L(\theta)$ theo góc nghiêng $\theta$</div>
+          <span id="optSummaryBadge" class="badge">$\min L(\theta) = 12{,}50\text{ m}$</span>
+        </div>
+        <div class="canvas-wrap canvas-wrap-graph">
+          <canvas id="graphCanvas"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 <strong>Tương tác:</strong> Nhấn hoặc kéo chuột ngang trên đồ thị để dịch chuyển góc $\theta$ và quan sát cực tiểu.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SECTION THÔNG SỐ & CÔNG THỨC -->
+    <section class="info-grid" aria-label="Thông số và công thức toán học">
+      <!-- Bảng giá trị thời gian thực -->
+      <div class="panel-card">
+        <h2>📊 Bảng thông số thời gian thực</h2>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Góc nghiêng $\theta$</span>
+            <span class="kpi-value" id="kpiTheta">53.13°</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">$\sin\theta \;/\; \cos\theta$</span>
+            <span class="kpi-value" id="kpiTrig">0.800 / 0.600</span>
+          </div>
+          <div class="kpi-box highlight">
+            <span class="kpi-label">Giới hạn cho phép $L_{\max}(\theta)$</span>
+            <span class="kpi-value" id="kpiLmax">12.50 m</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Chiều dài tấm thép $L$</span>
+            <span class="kpi-value" id="kpiLplate">12.50 m</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Khoảng hở / Độ va chạm</span>
+            <span class="kpi-value" id="kpiMargin">0.00 m</span>
+          </div>
+          <div class="kpi-box highlight">
+            <span class="kpi-label">Cực tiểu toàn cục $L_{\min}$</span>
+            <span class="kpi-value" id="kpiGlobalMin">12.50 m</span>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Đại lượng / Đỉnh</th>
+              <th>Giá trị hiện tại</th>
+              <th>Ý nghĩa hình học</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Đỉnh góc trong $I$</td>
+              <td id="tblCornerI">(3.50; 7.00) m</td>
+              <td>Điểm tựa góc vuông bên trong hành lang</td>
+            </tr>
+            <tr>
+              <td>Đỉnh ngoài dưới $A$</td>
+              <td id="tblPtA">(7.50; 0.00) m</td>
+              <td>Góc dưới-phải của tấm thép (gần tường $Ox$)</td>
+            </tr>
+            <tr>
+              <td>Đỉnh ngoài trên $B$</td>
+              <td id="tblPtB">(0.00; 10.00) m</td>
+              <td>Góc trên-trái của tấm thép (gần tường $Oy$)</td>
+            </tr>
+            <tr>
+              <td>Phần đoạn thẳng $P_0Q_0$</td>
+              <td id="tblP0Q0">14.58 m</td>
+              <td>Đoạn thẳng qua $I$ nối 2 tường ngoài ($\frac{a}{\cos\theta} + \frac{b}{\sin\theta}$)</td>
+            </tr>
+            <tr>
+              <td>Phần bị trừ do bề rộng $w$</td>
+              <td id="tblCut">2.08 m</td>
+              <td>Tổng hai cạnh góc vuông $w(\tan\theta + \cot\theta) = \frac{w}{\sin\theta\cos\theta}$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Công thức và ý nghĩa từng biến -->
+      <div class="panel-card">
+        <h2>🧮 Mô hình toán học &amp; Ý nghĩa các biến</h2>
+        <div class="formula-box">
+          Tại mỗi góc nghiêng $\theta \in \left(0; \dfrac{\pi}{2}\right)$ so với tường ngang $Ox$, chiều dài lớn nhất có thể của tấm thép hình chữ nhật bề rộng $w$ đi qua góc $I(a; b)$ là:
+          $$L(\theta) = \frac{a}{\cos\theta} + \frac{b}{\sin\theta} - w(\tan\theta + \cot\theta) = \frac{a}{\cos\theta} + \frac{b}{\sin\theta} - \frac{w}{\sin\theta\cos\theta}$$
+          Để tấm thép đi lọt qua <strong>mọi vị trí góc xoay</strong> từ $90^\circ$ về $0^\circ$, chiều dài $L$ phải thỏa mãn:
+          $$L \le \min_{\theta \in \left(0;\, \frac{\pi}{2}\right)} L(\theta)$$
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ký hiệu</th>
+              <th>Đơn vị</th>
+              <th>Ý nghĩa đại lượng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$a$</td>
+              <td>m</td>
+              <td>Chiều rộng nhánh hành lang thẳng đứng (đề bài: $a = 3{,}5\text{ m}$)</td>
+            </tr>
+            <tr>
+              <td>$b$</td>
+              <td>m</td>
+              <td>Chiều rộng nhánh hành lang nằm ngang (đề bài: $b = 7\text{ m}$)</td>
+            </tr>
+            <tr>
+              <td>$w$</td>
+              <td>m</td>
+              <td>Bề rộng của tấm thép phẳng hình chữ nhật (đề bài: $w = 1\text{ m}$)</td>
+            </tr>
+            <tr>
+              <td>$\theta$</td>
+              <td>độ / rad</td>
+              <td>Góc tạo bởi cạnh dài tấm thép với bức tường ngoài nằm ngang $Ox$</td>
+            </tr>
+            <tr>
+              <td>$L(\theta)$</td>
+              <td>m</td>
+              <td>Chiều dài tối đa tấm thép bề rộng $w$ có thể lọt vừa ở đúng góc nghiêng $\theta$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. SECTION LỜI GIẢI CHI TIẾT (ẨN/HIỆN) -->
+    <section id="solutionSection" class="panel-card solution-card" aria-label="Lời giải chi tiết">
+      <h2>📖 Lời giải chi tiết (Chuẩn chương trình Toán 12 - GDPT 2018)</h2>
+
+      <div class="solution-step">
+        <h3>Bước 1: Thiết lập mô hình hình học và hàm số mục tiêu</h3>
+        <p>
+          Chọn hệ trục tọa độ $Oxy$ sao cho gốc $O$ là góc tường ngoài, hai tia $Ox, Oy$ trùng với hai bức tường ngoài của hành lang. Khi đó nhánh đứng có bề rộng $a = 3{,}5\text{ m}$, nhánh ngang có bề rộng $b = 7\text{ m}$, và góc vuông phía trong của hành lang là điểm $I(3{,}5;\; 7)$.
+        </p>
+        <p style="margin-top:6px;">
+          Xét tấm thép hình chữ nhật $ABCD$ có bề rộng $AD = BC = w = 1\text{ m}$ đang đi qua khúc cua ở vị trí khít nhất ứng với góc nghiêng $\theta \in \left(0; \dfrac{\pi}{2}\right)$ (góc tạo bởi cạnh dài của tấm thép với tia $Ox$): cạnh trong $CD$ tựa vào góc $I$, hai đỉnh ngoài $A \in Ox$ và $B \in Oy$.
+        </p>
+        <p style="margin-top:6px;">
+          Kéo dài cạnh trong $CD$ cắt tia $Ox$ tại $P_0$ và cắt tia $Oy$ tại $Q_0$. Ta có:
+          $$P_0Q_0 = P_0I + IQ_0 = \frac{b}{\sin\theta} + \frac{a}{\cos\theta} = \frac{7}{\sin\theta} + \frac{3{,}5}{\cos\theta}.$$
+          Xét hai tam giác vuông tại góc tấm thép là $\triangle ACP_0$ (có $AC \perp P_0Q_0$, $AC = w = 1$, $\widehat{AP_0C} = \theta$) và $\triangle BDQ_0$ (có $BD = w = 1$, $\widehat{BQ_0D} = \dfrac{\pi}{2} - \theta$):
+          $$CP_0 = w\cot\theta = \cot\theta, \qquad DQ_0 = w\tan\theta = \tan\theta.$$
+          Do đó độ dài tối đa của cạnh tấm thép ở góc nghiêng $\theta$ là:
+          $$L(\theta) = CD = P_0Q_0 - CP_0 - DQ_0 = \frac{3{,}5}{\cos\theta} + \frac{7}{\sin\theta} - \tan\theta - \cot\theta, \quad \theta \in \left(0;\, \frac{\pi}{2}\right).$$
+        </p>
+      </div>
+
+      <div class="solution-step">
+        <h3>Bước 2: Tính đạo hàm và tìm điểm cực tiểu của $L(\theta)$</h3>
+        <p>
+          Để tấm thép đi lọt qua toàn bộ khúc cua, chiều dài $L$ của tấm thép không được vượt quá $L(\theta)$ tại mọi góc $\theta \in \left(0; \dfrac{\pi}{2}\right)$. Do đó:
+          $$L_{\max} = \min_{\theta \in \left(0;\, \frac{\pi}{2}\right)} L(\theta).$$
+          Đạo hàm theo $\theta$:
+          $$L'(\theta) = \frac{3{,}5\sin\theta}{\cos^2\theta} - \frac{7\cos\theta}{\sin^2\theta} - \frac{1}{\cos^2\theta} + \frac{1}{\sin^2\theta} = \frac{3{,}5\sin\theta - 1}{\cos^2\theta} - \frac{7\cos\theta - 1}{\sin^2\theta}.$$
+          Đặt $f(\theta) = \dfrac{3{,}5\sin\theta - 1}{\cos^2\theta}$ và $g(\theta) = \dfrac{7\cos\theta - 1}{\sin^2\theta}$ trên $\left(0; \dfrac{\pi}{2}\right)$. Ta có:
+          $$f'(\theta) = \frac{3{,}5 + 3{,}5\sin^2\theta - 2\sin\theta}{\cos^3\theta} > 0, \qquad g'(\theta) = -\frac{7 + 7\cos^2\theta - 2\cos\theta}{\sin^3\theta} < 0.$$
+          Suy ra $L'(\theta) = f(\theta) - g(\theta)$ là hàm số <strong>đồng biến nghiêm ngặt</strong> trên $\left(0; \dfrac{\pi}{2}\right)$, nên phương trình $L'(\theta) = 0$ có <strong>duy nhất một nghiệm</strong> $\theta_0 \in \left(0; \dfrac{\pi}{2}\right)$.
+        </p>
+        <p style="margin-top:6px;">
+          Thử giá trị đặc biệt với $\sin\theta_0 = \dfrac{4}{5}$, $\cos\theta_0 = \dfrac{3}{5}$ (tức $\theta_0 \approx 53{,}13^\circ$):
+          $$f(\theta_0) = \frac{3{,}5 \cdot \frac{4}{5} - 1}{\left(\frac{3}{5}\right)^2} = \frac{1{,}8}{\frac{9}{25}} = 5, \qquad g(\theta_0) = \frac{7 \cdot \frac{3}{5} - 1}{\left(\frac{4}{5}\right)^2} = \frac{3{,}2}{\frac{16}{25}} = 5.$$
+          Vậy $L'(\theta_0) = 0$ tại duy nhất góc $\theta_0$ thỏa mãn $\sin\theta_0 = \dfrac{4}{5},\; \cos\theta_0 = \dfrac{3}{5}$ ($\tan\theta_0 = \dfrac{4}{3}$).
+        </p>
+      </div>
+
+      <div class="solution-step">
+        <h3>Bước 3: Bảng biến thiên và kết luận</h3>
+        <table class="bbt-table">
+          <thead>
+            <tr>
+              <th>$\theta$</th>
+              <th>$0$</th>
+              <th></th>
+              <th>$\theta_0 \approx 53{,}13^\circ$</th>
+              <th></th>
+              <th>$\dfrac{\pi}{2}$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$L'(\theta)$</td>
+              <td>$\parallel$</td>
+              <td>$-$</td>
+              <td>$0$</td>
+              <td>$+$</td>
+              <td>$\parallel$</td>
+            </tr>
+            <tr>
+              <td>$L(\theta)$</td>
+              <td>$+\infty$</td>
+              <td>$\searrow$</td>
+              <td><strong>$12{,}5$</strong></td>
+              <td>$\nearrow$</td>
+              <td>$+\infty$</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:6px;">
+          Giá trị nhỏ nhất của $L(\theta)$ trên $\left(0; \dfrac{\pi}{2}\right)$ là:
+          $$L(\theta_0) = \frac{3{,}5}{\frac{3}{5}} + \frac{7}{\frac{4}{5}} - \left(\frac{4}{3} + \frac{3}{4}\right) = \frac{35}{6} + \frac{35}{4} - \frac{25}{12} = \frac{70 + 105 - 25}{12} = \frac{150}{12} = 12{,}5\text{ (m)}.$$
+          <em>Nhận xét hình học đẹp:</em> Tại góc tới hạn $\theta_0$, tam giác ngoài $\triangle OAB$ có $OA = 7{,}5\text{ m}$, $OB = 10\text{ m}$, $AB = 12{,}5\text{ m}$ — đúng là một <strong>tam giác vuông tỷ lệ $3:4:5$</strong>!
+        </p>
+      </div>
+
+      <div class="final-answer-box">
+        ✅ Đáp số: Chiều dài lớn nhất có thể của tấm thép để đi lọt qua khúc cua hành lang là <strong>12,5 mét</strong>.
+      </div>
+    </section>
+
+    <!-- 6. SECTION GỢI Ý SƯ PHẠM CHO GIÁO VIÊN -->
+    <section class="panel-card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2>👩‍🏫 Gợi ý câu hỏi thảo luận &amp; khai thác sư phạm trên lớp</h2>
+      <div class="pedagogy-list">
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 1 (Gây mâu thuẫn nhận thức): Đề bài hỏi "chiều dài <em>lớn nhất</em> của tấm thép", vì sao khi giải bằng giải tích ta lại đi tìm <em>giá trị nhỏ nhất</em> của hàm $L(\theta)$?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Cho học sinh kéo thanh trượt $L = 13{,}0\text{ m}$ rồi bấm "Chạy mô phỏng". Học sinh thấy ngay ở góc $20^\circ$ hay $80^\circ$ tấm thép đi lọt rất dễ, nhưng đến "nút cổ chai" quanh $53{,}13^\circ$ thì bị kẹt. Như vậy, nút cổ chai hẹp nhất $\min L(\theta)$ chính là trần giới hạn lớn nhất cho $L$.</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 2 (Mô hình hóa hình học): Khi chuyển từ thanh thép mảnh ($w = 0$) sang tấm thép có bề rộng $w = 1\text{ m}$, chiều dài cho phép $L(\theta)$ bị giảm đi bao nhiêu và có phải chỉ giảm đi đúng $1\text{ m}$ không?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Bật chế độ "Sách giáo khoa" và tích chọn "Hiện đường phụ &amp; tam giác vuông". Học sinh quan sát hai tam giác vuông nhỏ ở hai đầu bị cắt đi lượng $w\cot\theta$ và $w\tan\theta$. Tổng phần bị cắt là $w(\tan\theta + \cot\theta) \ge 2w = 2\text{ m}$ (tại $\theta_0$ là $\frac{25}{12} \approx 2{,}08\text{ m}$), luôn lớn hơn ít nhất gấp đôi bề rộng $w$!</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 3 (Dự đoán định tính): Vì nhánh ngang rộng gấp đôi nhánh đứng ($7\text{ m}$ so với $3{,}5\text{ m}$), góc tới hạn $\theta_0$ sẽ lớn hơn hay nhỏ hơn $45^\circ$?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Khi $a = b$, tính đối xứng cho $\theta_0 = 45^\circ$. Khi $b > a$ (nhánh ngang rộng hơn), tấm thép có xu hướng quay dựng đứng hơn một chút để tận dụng chiều rộng lớn $b$, nên góc tới hạn $\theta_0 > 45^\circ$ (cụ thể $\tan\theta_0 = \frac{4}{3} > 1 \Rightarrow \theta_0 \approx 53{,}13^\circ$).</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 4 (Mở rộng bài toán): Nếu $w = 0$ (thanh thép mảnh) thì kết quả là bao nhiêu? Hãy dùng phần "Tùy chỉnh kích thước" đặt $w = 0$ để kiểm chứng công thức nổi tiếng $(a^{2/3} + b^{2/3})^{3/2}$!</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Với $w = 0$, $L_{\min} = \left(3{,}5^{2/3} + 7^{2/3}\right)^{3/2} = 3{,}5\left(1 + 2^{2/3}\right)^{3/2} \approx 14{,}55\text{ m}$. Chỉ riêng bề rộng $w = 1\text{ m}$ đã làm chiều dài tối đa giảm hơn $2{,}05\text{ m}$ xuống còn đúng $12{,}5\text{ m}$.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CHÂN TRANG BẢN QUYỀN BẮT BUỘC -->
+  <footer class="copyright-footer">
+    © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+  </footer>
+
+  <!-- Hộp thoại hỗ trợ nút Thoát và đóng trình duyệt -->
+  <div class="modal-backdrop" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Thoát mô phỏng</h3>
+      <p id="exitModalMsg" style="font-size:0.92rem; color: var(--text-muted);">
+        Bạn có chắc chắn muốn thoát và đóng tab trình duyệt này không?
+      </p>
+      <div class="modal-actions">
+        <button id="btnCancelExit" class="btn" type="button">Ở lại</button>
+        <button id="btnConfirmExit" class="btn btn-danger" type="button">Đóng ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ================== TRẠNG THÁI MÔ PHỎNG ==================
+      const state = {
+        mode: 'realistic', // 'realistic' | 'textbook'
+        a: 3.5,            // bề rộng nhánh đứng (x in [0, a])
+        b: 7.0,            // bề rộng nhánh ngang (y in [0, b])
+        w: 1.0,            // bề rộng tấm thép
+        L: 12.5,           // chiều dài tấm thép đang thử
+        thetaDeg: 53.1301, // góc nghiêng so với Ox (0 -> 90 độ)
+        playing: false,
+        playDir: -1,       // -1: quay từ 90 -> 0; +1: quay từ 0 -> 90
+        speed: 1.0,
+        showHelpers: true,
+        showAxes: true,
+        showLabels: true,
+        hoverWorld: null,  // {x, y} trên canvas hành lang
+        draggingCorridor: false,
+        draggingGraph: false,
+        optThetaDeg: 53.1301,
+        optLmin: 12.5
+      };
+
+      // ================== DOM ELEMENTS ==================
+      const body = document.body;
+      const corridorCanvas = document.getElementById('corridorCanvas');
+      const graphCanvas = document.getElementById('graphCanvas');
+      const ctxC = corridorCanvas.getContext('2d');
+      const ctxG = graphCanvas.getContext('2d');
+
+      const btnToggleMode = document.getElementById('btnToggleMode');
+      const modeBadge = document.getElementById('modeBadge');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnCritical = document.getElementById('btnCritical');
+      const btnReset = document.getElementById('btnReset');
+      const btnToggleSolution = document.getElementById('btnToggleSolution');
+      const solutionSection = document.getElementById('solutionSection');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnExit = document.getElementById('btnExit');
+
+      const sliderTheta = document.getElementById('sliderTheta');
+      const sliderLength = document.getElementById('sliderLength');
+      const sliderSpeed = document.getElementById('sliderSpeed');
+      const valTheta = document.getElementById('valTheta');
+      const valLength = document.getElementById('valLength');
+      const valSpeed = document.getElementById('valSpeed');
+
+      const chkHelpers = document.getElementById('chkHelpers');
+      const chkAxes = document.getElementById('chkAxes');
+      const chkLabels = document.getElementById('chkLabels');
+
+      const inpA = document.getElementById('inpA');
+      const inpB = document.getElementById('inpB');
+      const inpW = document.getElementById('inpW');
+      const btnRestoreDefaultParams = document.getElementById('btnRestoreDefaultParams');
+
+      const statusPill = document.getElementById('statusPill');
+      const optSummaryBadge = document.getElementById('optSummaryBadge');
+      const mouseCoordText = document.getElementById('mouseCoordText');
+
+      const kpiTheta = document.getElementById('kpiTheta');
+      const kpiTrig = document.getElementById('kpiTrig');
+      const kpiLmax = document.getElementById('kpiLmax');
+      const kpiLplate = document.getElementById('kpiLplate');
+      const kpiMargin = document.getElementById('kpiMargin');
+      const kpiGlobalMin = document.getElementById('kpiGlobalMin');
+
+      const tblCornerI = document.getElementById('tblCornerI');
+      const tblPtA = document.getElementById('tblPtA');
+      const tblPtB = document.getElementById('tblPtB');
+      const tblP0Q0 = document.getElementById('tblP0Q0');
+      const tblCut = document.getElementById('tblCut');
+
+      const exitModal = document.getElementById('exitModal');
+      const exitModalMsg = document.getElementById('exitModalMsg');
+      const btnCancelExit = document.getElementById('btnCancelExit');
+      const btnConfirmExit = document.getElementById('btnConfirmExit');
+
+      // ================== HÀM TOÁN HỌC CỐT LÕI ==================
+      function L_of_rad(th, a = state.a, b = state.b, w = state.w) {
+        const s = Math.sin(th);
+        const c = Math.cos(th);
+        if (s < 1e-6 || c < 1e-6) return Infinity;
+        return a / c + b / s - w / (s * c);
+      }
+
+      function dL_of_rad(th, a = state.a, b = state.b, w = state.w) {
+        const s = Math.sin(th);
+        const c = Math.cos(th);
+        return (a * s - w) / (c * c) - (b * c - w) / (s * s);
+      }
+
+      // Tìm nghiệm duy nhất của L'(theta) = 0 trên (0, pi/2) bằng phương pháp chia đôi
+      function computeOptimum() {
+        const { a, b, w } = state;
+        // Đảm bảo w < min(a, b)
+        const wSafe = Math.min(w, Math.min(a, b) - 0.05);
+        let lo = 1e-4;
+        let hi = Math.PI / 2 - 1e-4;
+        for (let i = 0; i < 65; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (dL_of_rad(mid, a, b, wSafe) < 0) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        const thOpt = 0.5 * (lo + hi);
+        state.optThetaDeg = thOpt * 180 / Math.PI;
+        state.optLmin = L_of_rad(thOpt, a, b, wSafe);
+      }
+
+      // Tính tọa độ 4 đỉnh tấm thép (A, B, C, D) và thông tin hình học tại góc thetaDeg
+      function computeGeometry(thetaDeg = state.thetaDeg) {
+        const { a, b, w, L } = state;
+        const th = thetaDeg * Math.PI / 180;
+        const c = Math.cos(th);
+        const s = Math.sin(th);
+        const eps = 1e-5;
+
+        const d1 = s < eps ? 1e6 : (b / s - w * c / s); // khoảng từ P' đến I
+        const d2 = c < eps ? 1e6 : (a / c - w * s / c); // khoảng từ I đến Q'
+        const Lmax = (s < eps || c < eps) ? Infinity : (d1 + d2);
+        const P0Q0 = (s < eps || c < eps) ? Infinity : (a / c + b / s);
+        const cutLen = (s < eps || c < eps) ? Infinity : (w / (s * c));
+
+        // Quỹ đạo mượt từ nhánh đứng (90 deg) sang nhánh ngang (0 deg)
+        const t = thetaDeg / 90.0;
+        const marginEnd = 0.7;
+        const s1Horiz = a - marginEnd - L;
+        const s1Vert = marginEnd - b;
+        const s1Pref = (1 - t) * s1Horiz + t * s1Vert;
+
+        const low = -d1;
+        const high = d2 - L;
+        let s1, colliding;
+        if (low <= high + 1e-7) {
+          s1 = Math.max(low, Math.min(high, s1Pref));
+          colliding = false;
+        } else {
+          // Bị kẹt: căn cân đối phần thừa vượt qua 2 tường ngoài
+          s1 = 0.5 * (low + high);
+          colliding = true;
+        }
+        const s2 = s1 + L;
+
+        // Cạnh trong CD tựa trên đường thẳng qua I(a, b) theo vectơ đơn vị u = (-c, s)
+        const C = { x: a + s1 * (-c), y: b + s1 * s };
+        const D = { x: a + s2 * (-c), y: b + s2 * s };
+        // Cạnh ngoài AB dịch theo pháp tuyến n = (-s, -c) khoảng w
+        const A = { x: C.x - w * s, y: C.y - w * c };
+        const B = { x: D.x - w * s, y: D.y - w * c };
+
+        // Giao điểm đường thẳng cạnh trong với 2 tường ngoài: P0 (trên Ox), Q0 (trên Oy)
+        const P0 = s > 0.04 ? { x: a + b * c / s, y: 0 } : null;
+        const Q0 = c > 0.04 ? { x: 0, y: b + a * s / c } : null;
+
+        // Giao điểm đường thẳng cạnh ngoài (ở vị trí cực đại) với Ox, Oy: P, Q
+        const P = s > 0.04 ? { x: a + b * c / s - w / s, y: 0 } : null;
+        const Q = c > 0.04 ? { x: 0, y: b + a * s / c - w / c } : null;
+
+        return {
+          th, s, c, d1, d2, Lmax, P0Q0, cutLen, colliding,
+          A, B, C, D, I: { x: a, y: b }, P0, Q0, P, Q
+        };
+      }
+
+      // ================== QUẢN LÝ KÍCH THƯỚC CANVAS (DPI SHARP) ==================
+      function resizeCanvasToDisplaySize(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(200, Math.round(rect.width * dpr));
+        const h = Math.max(200, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        return { width: rect.width, height: rect.height, dpr };
+      }
+
+      // ================== HỆ TỌA ĐỘ WORLD <-> SCREEN (CANVAS CHÍNH) ==================
+      function getCorridorTransform(cssW, cssH) {
+        const maxWorldX = Math.max(16.5, state.a + state.L * 0.95 + 1.5);
+        const maxWorldY = Math.max(14.5, state.b + state.L * 0.65 + 1.5);
+        const padLeft = 52;
+        const padBottom = 46;
+        const padTop = 26;
+        const padRight = 26;
+
+        const availW = Math.max(80, cssW - padLeft - padRight);
+        const availH = Math.max(80, cssH - padTop - padBottom);
+        const scale = Math.min(availW / maxWorldX, availH / maxWorldY);
+
+        const originX = padLeft + 10;
+        const originY = cssH - padBottom;
+
+        return {
+          scale,
+          originX,
+          originY,
+          maxWorldX: availW / scale,
+          maxWorldY: availH / scale,
+          toScreen(wx, wy) {
+            return { x: originX + wx * scale, y: originY - wy * scale };
+          },
+          toWorld(sx, sy) {
+            return { x: (sx - originX) / scale, y: (originY - sy) / scale };
+          }
+        };
+      }
+
+      // ================== VẼ MŨI TÊN & CHÚ THÍCH ==================
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 1.6, headLen = 8, doubleHead = false) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const drawHead = (x, y, ang) => {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - headLen * Math.cos(ang - 0.38), y - headLen * Math.sin(ang - 0.38));
+          ctx.lineTo(x - headLen * Math.cos(ang + 0.38), y - headLen * Math.sin(ang + 0.38));
+          ctx.closePath();
+          ctx.fill();
+        };
+        drawHead(x2, y2, angle);
+        if (doubleHead) drawHead(x1, y1, angle + Math.PI);
+        ctx.restore();
+      }
+
+      function drawPillLabel(ctx, text, x, y, bg, fg, borderColor = null, font = 'bold 12px Segoe UI, sans-serif') {
+        ctx.save();
+        ctx.font = font;
+        const metrics = ctx.measureText(text);
+        const padX = 6;
+        const padY = 4;
+        const w = metrics.width + padX * 2;
+        const h = 18;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 5);
+        ctx.fill();
+        if (borderColor) {
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      // ================== VẼ CANVAS CHÍNH (HÀNH LANG + TẤM THÉP) ==================
+      function drawCorridor() {
+        const { width: W, height: H, dpr } = resizeCanvasToDisplaySize(corridorCanvas);
+        ctxC.save();
+        ctxC.scale(dpr, dpr);
+
+        const tf = getCorridorTransform(W, H);
+        const g = computeGeometry();
+        const isReal = state.mode === 'realistic';
+        const { a, b, w } = state;
+
+        const corMaxX = tf.maxWorldX + 1;
+        const corMaxY = tf.maxWorldY + 1;
+
+        // 1. NỀN TỔNG THỂ
+        if (isReal) {
+          ctxC.fillStyle = '#1e293b';
+          ctxC.fillRect(0, 0, W, H);
+        } else {
+          ctxC.fillStyle = '#ffffff';
+          ctxC.fillRect(0, 0, W, H);
+        }
+
+        // 2. MẶT SÀN HÀNH LANG CHỮ L
+        const pO = tf.toScreen(0, 0);
+        const pTopLeft = tf.toScreen(0, corMaxY);
+        const pTopInner = tf.toScreen(a, corMaxY);
+        const pI = tf.toScreen(a, b);
+        const pRightInner = tf.toScreen(corMaxX, b);
+        const pRightBot = tf.toScreen(corMaxX, 0);
+
+        ctxC.save();
+        ctxC.beginPath();
+        ctxC.moveTo(pO.x, pO.y);
+        ctxC.lineTo(pTopLeft.x, pTopLeft.y);
+        ctxC.lineTo(pTopInner.x, pTopInner.y);
+        ctxC.lineTo(pI.x, pI.y);
+        ctxC.lineTo(pRightInner.x, pRightInner.y);
+        ctxC.lineTo(pRightBot.x, pRightBot.y);
+        ctxC.closePath();
+
+        if (isReal) {
+          // Sàn bê tông nhà xưởng
+          const floorGrad = ctxC.createLinearGradient(pO.x, pTopLeft.y, pRightBot.x, pO.y);
+          floorGrad.addColorStop(0, '#475569');
+          floorGrad.addColorStop(0.5, '#526074');
+          floorGrad.addColorStop(1, '#3f4d61');
+          ctxC.fillStyle = floorGrad;
+          ctxC.fill();
+
+          // Vân bê tông chia ô nhẹ trên mặt sàn
+          ctxC.clip();
+          ctxC.strokeStyle = 'rgba(255,255,255,0.06)';
+          ctxC.lineWidth = 1;
+          for (let x = 0; x <= corMaxX; x += 1) {
+            const p1 = tf.toScreen(x, 0);
+            const p2 = tf.toScreen(x, corMaxY);
+            ctxC.beginPath(); ctxC.moveTo(p1.x, p1.y); ctxC.lineTo(p2.x, p2.y); ctxC.stroke();
+          }
+          for (let y = 0; y <= corMaxY; y += 1) {
+            const p1 = tf.toScreen(0, y);
+            const p2 = tf.toScreen(corMaxX, y);
+            ctxC.beginPath(); ctxC.moveTo(p1.x, p1.y); ctxC.lineTo(p2.x, p2.y); ctxC.stroke();
+          }
+
+          // Vạch kẻ an toàn vàng ở giữa hai nhánh hành lang
+          ctxC.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+          ctxC.lineWidth = 2;
+          ctxC.setLineDash([10, 8]);
+          const midV1 = tf.toScreen(a / 2, corMaxY);
+          const midV2 = tf.toScreen(a / 2, b / 2);
+          const midH2 = tf.toScreen(corMaxX, b / 2);
+          ctxC.beginPath();
+          ctxC.moveTo(midV1.x, midV1.y);
+          ctxC.lineTo(midV2.x, midV2.y);
+          ctxC.lineTo(midH2.x, midH2.y);
+          ctxC.stroke();
+          ctxC.setLineDash([]);
+        } else {
+          // Nền trắng hơi ngả xanh rất nhẹ trong hành lang kiểu SGK
+          ctxC.fillStyle = '#f8fafc';
+          ctxC.fill();
+        }
+        ctxC.restore();
+
+        // 3. KHỐI TƯỜNG NHÀ XƯỞNG (GÓC TRONG VÀ TƯỜNG NGOÀI)
+        if (isReal) {
+          // Khối tường phía trong (x >= a, y >= b)
+          ctxC.save();
+          const wallGrad = ctxC.createLinearGradient(pI.x, pTopInner.y, pRightInner.x, pI.y);
+          wallGrad.addColorStop(0, '#334155');
+          wallGrad.addColorStop(1, '#1e293b');
+          ctxC.fillStyle = wallGrad;
+          ctxC.fillRect(pI.x, 0, W - pI.x, pI.y);
+
+          // Viền gạch chéo an toàn vàng-đen dọc mép tường trong
+          const stripeW = 8;
+          ctxC.save();
+          ctxC.beginPath();
+          ctxC.rect(pI.x, 0, stripeW, pI.y);
+          ctxC.rect(pI.x, pI.y - stripeW, W - pI.x, stripeW);
+          ctxC.clip();
+          ctxC.fillStyle = '#eab308';
+          ctxC.fillRect(pI.x, 0, W - pI.x, pI.y);
+          ctxC.strokeStyle = '#0f172a';
+          ctxC.lineWidth = 4;
+          for (let d = -H; d < W + H; d += 12) {
+            ctxC.beginPath();
+            ctxC.moveTo(pI.x + d, 0);
+            ctxC.lineTo(pI.x + d - pI.y, pI.y);
+            ctxC.stroke();
+          }
+          ctxC.restore();
+
+          // Tường ngoài bên trái & dưới
+          ctxC.fillStyle = '#0f172a';
+          ctxC.fillRect(0, 0, pO.x, pO.y);
+          ctxC.fillRect(0, pO.y, W, H - pO.y);
+          ctxC.restore();
+        } else {
+          // Chế độ SGK: gạch chéo kỹ thuật (hatching) cho phần tường không đi qua được
+          ctxC.save();
+          ctxC.beginPath();
+          ctxC.rect(pI.x, 0, W - pI.x, pI.y);
+          ctxC.fillStyle = '#e2e8f0';
+          ctxC.fill();
+          ctxC.clip();
+          ctxC.strokeStyle = '#94a3b8';
+          ctxC.lineWidth = 1;
+          for (let d = -H; d < W + H; d += 10) {
+            ctxC.beginPath();
+            ctxC.moveTo(pI.x + d, 0);
+            ctxC.lineTo(pI.x + d - pI.y, pI.y);
+            ctxC.stroke();
+          }
+          ctxC.restore();
+        }
+
+        // 4. LƯỚI & HỆ TRỤC TỌA ĐỘ Oxy (NẾU BẬT)
+        if (state.showAxes) {
+          ctxC.save();
+          // Lưới mảnh
+          ctxC.strokeStyle = isReal ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.35)';
+          ctxC.lineWidth = 0.8;
+          const stepGrid = 1;
+          for (let x = 0; x <= Math.ceil(tf.maxWorldX); x += stepGrid) {
+            const p1 = tf.toScreen(x, 0);
+            const p2 = tf.toScreen(x, tf.maxWorldY);
+            ctxC.beginPath(); ctxC.moveTo(p1.x, p1.y); ctxC.lineTo(p2.x, p2.y); ctxC.stroke();
+          }
+          for (let y = 0; y <= Math.ceil(tf.maxWorldY); y += stepGrid) {
+            const p1 = tf.toScreen(0, y);
+            const p2 = tf.toScreen(tf.maxWorldX, y);
+            ctxC.beginPath(); ctxC.moveTo(p1.x, p1.y); ctxC.lineTo(p2.x, p2.y); ctxC.stroke();
+          }
+
+          // Trục Ox, Oy
+          const axisColor = isReal ? '#cbd5e1' : '#0f172a';
+          const xEnd = tf.toScreen(tf.maxWorldX, 0);
+          const yEnd = tf.toScreen(0, tf.maxWorldY);
+          drawArrow(ctxC, pO.x, pO.y, xEnd.x + 12, pO.y, axisColor, 1.8, 9);
+          drawArrow(ctxC, pO.x, pO.y, pO.x, yEnd.y - 12, axisColor, 1.8, 9);
+
+          // Vạch chia & số trên trục
+          ctxC.fillStyle = axisColor;
+          ctxC.font = '11px Consolas, monospace';
+          const tickStep = tf.scale < 26 ? 2 : 1;
+          ctxC.textAlign = 'center';
+          ctxC.textBaseline = 'top';
+          for (let x = tickStep; x <= Math.floor(tf.maxWorldX); x += tickStep) {
+            const p = tf.toScreen(x, 0);
+            ctxC.beginPath(); ctxC.moveTo(p.x, p.y - 3); ctxC.lineTo(p.x, p.y + 4); ctxC.strokeStyle = axisColor; ctxC.stroke();
+            ctxC.fillText(String(x), p.x, p.y + 6);
+          }
+          ctxC.textAlign = 'right';
+          ctxC.textBaseline = 'middle';
+          for (let y = tickStep; y <= Math.floor(tf.maxWorldY); y += tickStep) {
+            const p = tf.toScreen(0, y);
+            ctxC.beginPath(); ctxC.moveTo(p.x - 4, p.y); ctxC.lineTo(p.x + 3, p.y); ctxC.strokeStyle = axisColor; ctxC.stroke();
+            ctxC.fillText(String(y), p.x - 7, p.y);
+          }
+
+          // Nhãn O, x, y
+          ctxC.font = 'bold 13px Segoe UI, sans-serif';
+          ctxC.textAlign = 'right';
+          ctxC.textBaseline = 'top';
+          ctxC.fillText('O', pO.x - 7, pO.y + 6);
+          ctxC.textAlign = 'left';
+          ctxC.textBaseline = 'middle';
+          ctxC.fillText('x (m)', xEnd.x - 16, pO.y + 20);
+          ctxC.textAlign = 'left';
+          ctxC.textBaseline = 'bottom';
+          ctxC.fillText('y (m)', pO.x + 8, yEnd.y - 4);
+          ctxC.restore();
+        }
+
+        // 5. ĐƯỜNG VIỀN TƯỜNG CHÍNH
+        ctxC.save();
+        ctxC.strokeStyle = isReal ? '#94a3b8' : '#0f172a';
+        ctxC.lineWidth = isReal ? 3 : 2.5;
+        // Tường ngoài
+        ctxC.beginPath();
+        ctxC.moveTo(pTopLeft.x, pTopLeft.y);
+        ctxC.lineTo(pO.x, pO.y);
+        ctxC.lineTo(pRightBot.x, pRightBot.y);
+        ctxC.stroke();
+        // Tường trong
+        ctxC.beginPath();
+        ctxC.moveTo(pTopInner.x, pTopInner.y);
+        ctxC.lineTo(pI.x, pI.y);
+        ctxC.lineTo(pRightInner.x, pRightInner.y);
+        ctxC.stroke();
+        ctxC.restore();
+
+        // 6. KÍCH THƯỚC CHIỀU RỘNG HÀNH LANG a VÀ b
+        if (state.showLabels) {
+          const dimColor = isReal ? '#fbbf24' : '#1d4ed8';
+          // Nhánh đứng (a)
+          const yDimA = Math.min(tf.maxWorldY - 0.8, b + 3.2);
+          const da1 = tf.toScreen(0, yDimA);
+          const da2 = tf.toScreen(a, yDimA);
+          drawArrow(ctxC, da1.x + 2, da1.y, da2.x - 2, da2.y, dimColor, 1.5, 7, true);
+          drawPillLabel(ctxC, `a = ${a.toFixed(1).replace('.', ',')} m`, (da1.x + da2.x) / 2, da1.y - 14,
+            isReal ? 'rgba(15,23,42,0.88)' : '#eff6ff', dimColor, dimColor);
+
+          // Nhánh ngang (b)
+          const xDimB = Math.min(tf.maxWorldX - 1.2, a + 8.0);
+          const db1 = tf.toScreen(xDimB, 0);
+          const db2 = tf.toScreen(xDimB, b);
+          drawArrow(ctxC, db1.x, db1.y - 2, db2.x, db2.y + 2, dimColor, 1.5, 7, true);
+          drawPillLabel(ctxC, `b = ${b.toFixed(1).replace('.', ',')} m`, db1.x + 36, (db1.y + db2.y) / 2,
+            isReal ? 'rgba(15,23,42,0.88)' : '#eff6ff', dimColor, dimColor);
+        }
+
+        // 7. ĐƯỜNG PHỤ & TAM GIÁC CẮT GÓC (w·tanθ, w·cotθ)
+        if (state.showHelpers && g.P0 && g.Q0 && state.thetaDeg > 4 && state.thetaDeg < 86) {
+          const sP0 = tf.toScreen(g.P0.x, g.P0.y);
+          const sQ0 = tf.toScreen(g.Q0.x, g.Q0.y);
+          const sP = g.P ? tf.toScreen(g.P.x, g.P.y) : null;
+          const sQ = g.Q ? tf.toScreen(g.Q.x, g.Q.y) : null;
+
+          ctxC.save();
+          // Đường nét đứt P0Q0 đi qua góc I
+          ctxC.strokeStyle = isReal ? 'rgba(56, 189, 248, 0.7)' : '#0284c7';
+          ctxC.lineWidth = 1.6;
+          ctxC.setLineDash([6, 5]);
+          ctxC.beginPath();
+          ctxC.moveTo(sP0.x, sP0.y);
+          ctxC.lineTo(sQ0.x, sQ0.y);
+          ctxC.stroke();
+
+          // Đường gióng từ I tới Ox, Oy (trong chế độ SGK hoặc khi bật helpers)
+          const sIH = tf.toScreen(0, b);
+          const sIK = tf.toScreen(a, 0);
+          ctxC.strokeStyle = isReal ? 'rgba(148, 163, 184, 0.45)' : '#64748b';
+          ctxC.lineWidth = 1.1;
+          ctxC.setLineDash([4, 4]);
+          ctxC.beginPath();
+          ctxC.moveTo(pI.x, pI.y); ctxC.lineTo(sIH.x, sIH.y);
+          ctxC.moveTo(pI.x, pI.y); ctxC.lineTo(sIK.x, sIK.y);
+          ctxC.stroke();
+          ctxC.setLineDash([]);
+
+          // Hai tam giác vuông cắt góc ở hai đầu P0 và Q0 (khi w > 0)
+          if (w > 0.01 && sP && sQ && g.P.x >= 0 && g.Q.y >= 0) {
+            // Chân đường vuông góc từ P lên P0Q0 là P' = P + w*(s, c)
+            const Pp = { x: g.P.x + w * g.s, y: g.P.y + w * g.c };
+            const Qp = { x: g.Q.x + w * g.s, y: g.Q.y + w * g.c };
+            const sPp = tf.toScreen(Pp.x, Pp.y);
+            const sQp = tf.toScreen(Qp.x, Qp.y);
+
+            // Tô màu nhẹ 2 tam giác vuông bị trừ
+            ctxC.fillStyle = isReal ? 'rgba(244, 63, 94, 0.25)' : 'rgba(220, 38, 38, 0.16)';
+            ctxC.strokeStyle = isReal ? '#fb7185' : '#dc2626';
+            ctxC.lineWidth = 1.3;
+
+            // Tam giác P - P' - P0 (cạnh P'P0 = w·cotθ)
+            ctxC.beginPath();
+            ctxC.moveTo(sP.x, sP.y);
+            ctxC.lineTo(sPp.x, sPp.y);
+            ctxC.lineTo(sP0.x, sP0.y);
+            ctxC.closePath();
+            ctxC.fill();
+            ctxC.stroke();
+
+            // Tam giác Q - Q' - Q0 (cạnh Q'Q0 = w·tanθ)
+            ctxC.beginPath();
+            ctxC.moveTo(sQ.x, sQ.y);
+            ctxC.lineTo(sQp.x, sQp.y);
+            ctxC.lineTo(sQ0.x, sQ0.y);
+            ctxC.closePath();
+            ctxC.fill();
+            ctxC.stroke();
+
+            if (state.showLabels) {
+              ctxC.fillStyle = isReal ? '#fda4af' : '#b91c1c';
+              ctxC.font = 'bold 11px Segoe UI, sans-serif';
+              ctxC.fillText('P₀', sP0.x + 4, sP0.y - 6);
+              ctxC.fillText('Q₀', sQ0.x + 6, sQ0.y - 4);
+            }
+          }
+
+          // Cung góc θ tại P0
+          const arcR = Math.min(34, tf.scale * 1.1);
+          ctxC.strokeStyle = isReal ? '#38bdf8' : '#7c3aed';
+          ctxC.lineWidth = 1.8;
+          ctxC.beginPath();
+          ctxC.arc(sP0.x, sP0.y, arcR, Math.PI, Math.PI + g.th, false);
+          ctxC.stroke();
+          if (state.showLabels) {
+            const midAng = Math.PI + g.th * 0.5;
+            ctxC.fillStyle = isReal ? '#38bdf8' : '#7c3aed';
+            ctxC.font = 'bold 12px Segoe UI, sans-serif';
+            ctxC.fillText('θ', sP0.x + (arcR + 11) * Math.cos(midAng) - 3, sP0.y + (arcR + 11) * Math.sin(midAng) + 4);
+          }
+          ctxC.restore();
+        }
+
+        // 8. VẼ TẤM THÉP HÌNH CHỮ NHẬT ABCD
+        const sA = tf.toScreen(g.A.x, g.A.y);
+        const sB = tf.toScreen(g.B.x, g.B.y);
+        const sC = tf.toScreen(g.C.x, g.C.y);
+        const sD = tf.toScreen(g.D.x, g.D.y);
+
+        ctxC.save();
+        if (isReal) {
+          // Đổ bóng trên sàn xưởng
+          ctxC.shadowColor = 'rgba(0, 0, 0, 0.5)';
+          ctxC.shadowBlur = 12;
+          ctxC.shadowOffsetX = 4;
+          ctxC.shadowOffsetY = 6;
+        }
+
+        ctxC.beginPath();
+        ctxC.moveTo(sA.x, sA.y);
+        ctxC.lineTo(sB.x, sB.y);
+        ctxC.lineTo(sD.x, sD.y);
+        ctxC.lineTo(sC.x, sC.y);
+        ctxC.closePath();
+
+        if (isReal) {
+          // Kim loại thép phay xước (đỏ cảnh báo nếu bị kẹt)
+          const steelGrad = ctxC.createLinearGradient(sA.x, sA.y, sD.x, sD.y);
+          if (g.colliding) {
+            steelGrad.addColorStop(0, '#dc2626');
+            steelGrad.addColorStop(0.45, '#f87171');
+            steelGrad.addColorStop(0.55, '#ef4444');
+            steelGrad.addColorStop(1, '#991b1b');
+          } else {
+            steelGrad.addColorStop(0, '#64748b');
+            steelGrad.addColorStop(0.32, '#cbd5e1');
+            steelGrad.addColorStop(0.5, '#f8fafc');
+            steelGrad.addColorStop(0.7, '#94a3b8');
+            steelGrad.addColorStop(1, '#475569');
+          }
+          ctxC.fillStyle = steelGrad;
+          ctxC.fill();
+          ctxC.shadowColor = 'transparent';
+          ctxC.lineWidth = 2.2;
+          ctxC.strokeStyle = g.colliding ? '#fecaca' : '#e2e8f0';
+          ctxC.stroke();
+
+          // Các chấm đinh tán / vạch cơ khí nhỏ dọc tâm tấm thép
+          const nRivets = 5;
+          ctxC.fillStyle = g.colliding ? '#fee2e2' : '#334155';
+          for (let i = 1; i <= nRivets; i++) {
+            const frac = i / (nRivets + 1);
+            const rx = (sA.x + sC.x) * 0.5 * (1 - frac) + (sB.x + sD.x) * 0.5 * frac;
+            const ry = (sA.y + sC.y) * 0.5 * (1 - frac) + (sB.y + sD.y) * 0.5 * frac;
+            ctxC.beginPath();
+            ctxC.arc(rx, ry, 2.2, 0, Math.PI * 2);
+            ctxC.fill();
+          }
+        } else {
+          // Chế độ Sách giáo khoa
+          ctxC.fillStyle = g.colliding ? 'rgba(239, 68, 68, 0.28)' : 'rgba(37, 99, 235, 0.22)';
+          ctxC.fill();
+          ctxC.lineWidth = 2.2;
+          ctxC.strokeStyle = g.colliding ? '#dc2626' : '#1d4ed8';
+          ctxC.stroke();
+        }
+        ctxC.restore();
+
+        // Đánh dấu cảnh báo va chạm nếu vượt qua tường ngoài
+        if (g.colliding) {
+          const pts = [g.A, g.B, g.C, g.D];
+          pts.forEach(pt => {
+            if (pt.x < -1e-4 || pt.y < -1e-4) {
+              const sp = tf.toScreen(pt.x, pt.y);
+              ctxC.save();
+              ctxC.strokeStyle = '#ef4444';
+              ctxC.fillStyle = 'rgba(239, 68, 68, 0.28)';
+              ctxC.lineWidth = 2.2;
+              ctxC.beginPath();
+              ctxC.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
+              ctxC.fill();
+              ctxC.stroke();
+              ctxC.restore();
+            }
+          });
+        }
+
+        // 9. NHÃN ĐỈNH A, B, C, D, I VÀ THÔNG TIN TRÊN TẤM THÉP
+        if (state.showLabels) {
+          // Điểm góc trong I
+          ctxC.save();
+          ctxC.fillStyle = isReal ? '#f59e0b' : '#dc2626';
+          ctxC.beginPath();
+          ctxC.arc(pI.x, pI.y, 5, 0, Math.PI * 2);
+          ctxC.fill();
+          ctxC.strokeStyle = '#ffffff';
+          ctxC.lineWidth = 1.5;
+          ctxC.stroke();
+          drawPillLabel(ctxC, `I(${a.toFixed(1).replace('.', ',')}; ${b.toFixed(1).replace('.', ',')})`,
+            pI.x + 42, pI.y - 16,
+            isReal ? 'rgba(15,23,42,0.9)' : '#fef2f2',
+            isReal ? '#fbbf24' : '#b91c1c',
+            isReal ? '#f59e0b' : '#dc2626');
+
+          // Nhãn 4 đỉnh tấm thép
+          const lblBg = isReal ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.92)';
+          const lblFg = isReal ? '#f8fafc' : '#1e3a8a';
+          const drawVert = (sp, name, ox, oy) => {
+            ctxC.fillStyle = g.colliding ? '#ef4444' : (isReal ? '#38bdf8' : '#1d4ed8');
+            ctxC.beginPath();
+            ctxC.arc(sp.x, sp.y, 3.6, 0, Math.PI * 2);
+            ctxC.fill();
+            drawPillLabel(ctxC, name, sp.x + ox, sp.y + oy, lblBg, lblFg, null, 'bold 11px Segoe UI, sans-serif');
+          };
+          drawVert(sA, 'A', -12, 13);
+          drawVert(sB, 'B', -14, -10);
+          drawVert(sC, 'C', 14, 10);
+          drawVert(sD, 'D', 14, -10);
+
+          // Nhãn chiều dài L ở tâm tấm thép
+          const midX = (sA.x + sB.x + sC.x + sD.x) / 4;
+          const midY = (sA.y + sB.y + sC.y + sD.y) / 4;
+          drawPillLabel(
+            ctxC,
+            `L = ${state.L.toFixed(2).replace('.', ',')} m | w = ${state.w.toFixed(1).replace('.', ',')} m`,
+            midX, midY,
+            g.colliding ? '#dc2626' : (isReal ? 'rgba(15,23,42,0.88)' : '#1d4ed8'),
+            '#ffffff',
+            '#ffffff',
+            'bold 11.5px Segoe UI, sans-serif'
+          );
+          ctxC.restore();
+        }
+
+        // 10. CON TRỎ RÊ CHUỘT HIỂN THỊ TỌA ĐỘ
+        if (state.hoverWorld && state.hoverWorld.x >= 0 && state.hoverWorld.y >= 0 &&
+            state.hoverWorld.x <= tf.maxWorldX && state.hoverWorld.y <= tf.maxWorldY) {
+          const sp = tf.toScreen(state.hoverWorld.x, state.hoverWorld.y);
+          ctxC.save();
+          ctxC.strokeStyle = isReal ? 'rgba(250, 204, 21, 0.55)' : 'rgba(29, 78, 216, 0.4)';
+          ctxC.lineWidth = 1;
+          ctxC.setLineDash([4, 4]);
+          ctxC.beginPath();
+          ctxC.moveTo(sp.x, sp.y); ctxC.lineTo(sp.x, pO.y);
+          ctxC.moveTo(sp.x, sp.y); ctxC.lineTo(pO.x, sp.y);
+          ctxC.stroke();
+          ctxC.setLineDash([]);
+          ctxC.fillStyle = isReal ? '#facc15' : '#1d4ed8';
+          ctxC.beginPath();
+          ctxC.arc(sp.x, sp.y, 4, 0, Math.PI * 2);
+          ctxC.fill();
+          ctxC.restore();
+        }
+
+        ctxC.restore();
+      }
+
+      // ================== VẼ CANVAS ĐỒ THỊ HÀM SỐ L(θ) ==================
+      function getGraphTransform(cssW, cssH) {
+        const padLeft = 52;
+        const padRight = 22;
+        const padTop = 26;
+        const padBottom = 42;
+        const thMin = 5;
+        const thMax = 85;
+        const yMin = Math.max(0, Math.floor(state.optLmin - 3.5));
+        const yMax = Math.ceil(state.optLmin + 9.5);
+
+        const plotW = Math.max(80, cssW - padLeft - padRight);
+        const plotH = Math.max(80, cssH - padTop - padBottom);
+
+        return {
+          padLeft, padRight, padTop, padBottom, plotW, plotH,
+          thMin, thMax, yMin, yMax,
+          toScreen(thDeg, Lval) {
+            const x = padLeft + ((thDeg - thMin) / (thMax - thMin)) * plotW;
+            const y = padTop + plotH - ((Lval - yMin) / (yMax - yMin)) * plotH;
+            return { x, y };
+          },
+          toTheta(sx) {
+            const frac = (sx - padLeft) / plotW;
+            return Math.max(0, Math.min(90, thMin + frac * (thMax - thMin)));
+          }
+        };
+      }
+
+      function drawGraph() {
+        const { width: W, height: H, dpr } = resizeCanvasToDisplaySize(graphCanvas);
+        ctxG.save();
+        ctxG.scale(dpr, dpr);
+
+        const tf = getGraphTransform(W, H);
+        const isReal = state.mode === 'realistic';
+
+        // 1. Nền đồ thị
+        ctxG.fillStyle = isReal ? '#0f172a' : '#ffffff';
+        ctxG.fillRect(0, 0, W, H);
+
+        const gridColor = isReal ? 'rgba(148, 163, 184, 0.16)' : '#e2e8f0';
+        const axisColor = isReal ? '#cbd5e1' : '#0f172a';
+        const textColor = isReal ? '#cbd5e1' : '#334155';
+
+        // 2. Lưới tọa độ
+        ctxG.save();
+        ctxG.strokeStyle = gridColor;
+        ctxG.lineWidth = 1;
+        for (let th = 15; th <= 75; th += 15) {
+          const p1 = tf.toScreen(th, tf.yMin);
+          const p2 = tf.toScreen(th, tf.yMax);
+          ctxG.beginPath(); ctxG.moveTo(p1.x, p1.y); ctxG.lineTo(p2.x, p2.y); ctxG.stroke();
+        }
+        const yStep = Math.max(1, Math.round((tf.yMax - tf.yMin) / 6));
+        for (let y = Math.ceil(tf.yMin); y <= tf.yMax; y += yStep) {
+          const p1 = tf.toScreen(tf.thMin, y);
+          const p2 = tf.toScreen(tf.thMax, y);
+          ctxG.beginPath(); ctxG.moveTo(p1.x, p1.y); ctxG.lineTo(p2.x, p2.y); ctxG.stroke();
+        }
+        ctxG.restore();
+
+        // 3. Vùng bị kẹt (nơi đường ngang L > đường cong L(theta))
+        ctxG.save();
+        ctxG.beginPath();
+        ctxG.rect(tf.padLeft, tf.padTop, tf.plotW, tf.plotH);
+        ctxG.clip();
+
+        if (state.L > state.optLmin + 1e-4) {
+          ctxG.fillStyle = 'rgba(239, 68, 68, 0.22)';
+          ctxG.beginPath();
+          let started = false;
+          let firstX = 0, lastX = 0;
+          const yPlateScreen = tf.toScreen(tf.thMin, state.L).y;
+          for (let th = tf.thMin; th <= tf.thMax; th += 0.25) {
+            const Lv = L_of_rad(th * Math.PI / 180);
+            if (Lv < state.L) {
+              const sp = tf.toScreen(th, Lv);
+              if (!started) {
+                ctxG.moveTo(sp.x, yPlateScreen);
+                firstX = sp.x;
+                started = true;
+              }
+              ctxG.lineTo(sp.x, sp.y);
+              lastX = sp.x;
+            }
+          }
+          if (started) {
+            ctxG.lineTo(lastX, yPlateScreen);
+            ctxG.closePath();
+            ctxG.fill();
+          }
+        }
+
+        // 4. Đường cong L(theta)
+        ctxG.strokeStyle = isReal ? '#38bdf8' : '#1d4ed8';
+        ctxG.lineWidth = 2.6;
+        ctxG.beginPath();
+        let moved = false;
+        for (let th = tf.thMin; th <= tf.thMax; th += 0.25) {
+          const Lv = L_of_rad(th * Math.PI / 180);
+          if (Lv <= tf.yMax + 8) {
+            const sp = tf.toScreen(th, Lv);
+            if (!moved) { ctxG.moveTo(sp.x, sp.y); moved = true; }
+            else { ctxG.lineTo(sp.x, sp.y); }
+          }
+        }
+        ctxG.stroke();
+
+        // 5. Đường ngang y = L (chiều dài tấm thép đang chọn)
+        const pLine1 = tf.toScreen(tf.thMin, state.L);
+        const pLine2 = tf.toScreen(tf.thMax, state.L);
+        ctxG.strokeStyle = state.L > state.optLmin + 1e-4 ? '#ef4444' : '#22c55e';
+        ctxG.lineWidth = 1.8;
+        ctxG.setLineDash([7, 5]);
+        ctxG.beginPath();
+        ctxG.moveTo(pLine1.x, pLine1.y);
+        ctxG.lineTo(pLine2.x, pLine2.y);
+        ctxG.stroke();
+        ctxG.setLineDash([]);
+
+        // 6. Điểm cực tiểu M(theta_0, L_min)
+        const sOpt = tf.toScreen(state.optThetaDeg, state.optLmin);
+        const sOptX = tf.toScreen(state.optThetaDeg, tf.yMin);
+        const sOptY = tf.toScreen(tf.thMin, state.optLmin);
+        ctxG.strokeStyle = isReal ? '#fbbf24' : '#d97706';
+        ctxG.lineWidth = 1.3;
+        ctxG.setLineDash([4, 4]);
+        ctxG.beginPath();
+        ctxG.moveTo(sOpt.x, sOpt.y); ctxG.lineTo(sOptX.x, sOptX.y);
+        ctxG.moveTo(sOpt.x, sOpt.y); ctxG.lineTo(sOptY.x, sOptY.y);
+        ctxG.stroke();
+        ctxG.setLineDash([]);
+
+        ctxG.fillStyle = '#f59e0b';
+        ctxG.beginPath();
+        ctxG.arc(sOpt.x, sOpt.y, 5.5, 0, Math.PI * 2);
+        ctxG.fill();
+        ctxG.strokeStyle = '#ffffff';
+        ctxG.lineWidth = 1.5;
+        ctxG.stroke();
+
+        drawPillLabel(
+          ctxG,
+          `Min (${state.optThetaDeg.toFixed(1).replace('.', ',')}°; ${state.optLmin.toFixed(2).replace('.', ',')} m)`,
+          Math.min(tf.padLeft + tf.plotW - 62, Math.max(tf.padLeft + 62, sOpt.x)),
+          sOpt.y + 20,
+          isReal ? 'rgba(245, 158, 11, 0.2)' : '#fef3c7',
+          isReal ? '#fbbf24' : '#92400e',
+          '#f59e0b',
+          'bold 11px Segoe UI, sans-serif'
+        );
+
+        // 7. Điểm động ứng với góc theta hiện tại
+        const curTh = Math.max(tf.thMin, Math.min(tf.thMax, state.thetaDeg));
+        const curLmax = L_of_rad(curTh * Math.PI / 180);
+        const isCol = state.L > L_of_rad(state.thetaDeg * Math.PI / 180) + 1e-6;
+        const sCur = tf.toScreen(curTh, Math.min(tf.yMax + 2, curLmax));
+        const sCurBot = tf.toScreen(curTh, tf.yMin);
+
+        ctxG.strokeStyle = isCol ? 'rgba(239,68,68,0.6)' : 'rgba(34,197,94,0.6)';
+        ctxG.lineWidth = 1.5;
+        ctxG.beginPath();
+        ctxG.moveTo(sCur.x, tf.padTop);
+        ctxG.lineTo(sCurBot.x, sCurBot.y);
+        ctxG.stroke();
+
+        if (curLmax <= tf.yMax + 1) {
+          ctxG.fillStyle = isCol ? '#ef4444' : '#22c55e';
+          ctxG.beginPath();
+          ctxG.arc(sCur.x, sCur.y, 6.5, 0, Math.PI * 2);
+          ctxG.fill();
+          ctxG.strokeStyle = '#ffffff';
+          ctxG.lineWidth = 2;
+          ctxG.stroke();
+        }
+        ctxG.restore();
+
+        // 8. Hệ trục tọa độ đồ thị (OθL)
+        const pBL = tf.toScreen(tf.thMin, tf.yMin);
+        const pBR = tf.toScreen(tf.thMax, tf.yMin);
+        const pTL = tf.toScreen(tf.thMin, tf.yMax);
+        drawArrow(ctxG, pBL.x, pBL.y, pBR.x + 12, pBR.y, axisColor, 1.8, 8);
+        drawArrow(ctxG, pBL.x, pBL.y, pTL.x, pTL.y - 12, axisColor, 1.8, 8);
+
+        ctxG.fillStyle = textColor;
+        ctxG.font = '11px Consolas, monospace';
+        ctxG.textAlign = 'center';
+        ctxG.textBaseline = 'top';
+        for (let th = 15; th <= 75; th += 15) {
+          const p = tf.toScreen(th, tf.yMin);
+          ctxG.fillText(`${th}°`, p.x, p.y + 6);
+        }
+        ctxG.textAlign = 'right';
+        ctxG.textBaseline = 'middle';
+        for (let y = Math.ceil(tf.yMin); y <= tf.yMax; y += yStep) {
+          const p = tf.toScreen(tf.thMin, y);
+          ctxG.fillText(`${y}`, p.x - 7, p.y);
+        }
+
+        // Tên trục
+        ctxG.font = 'bold 12px Segoe UI, sans-serif';
+        ctxG.fillStyle = axisColor;
+        ctxG.textAlign = 'right';
+        ctxG.textBaseline = 'top';
+        ctxG.fillText('θ (độ)', pBR.x + 14, pBR.y + 20);
+        ctxG.textAlign = 'left';
+        ctxG.textBaseline = 'bottom';
+        ctxG.fillText('L (m)', pTL.x + 8, pTL.y - 4);
+
+        // Chú thích đường ngang L
+        drawPillLabel(
+          ctxG,
+          `L tấm thép = ${state.L.toFixed(2).replace('.', ',')} m`,
+          tf.padLeft + 74,
+          Math.max(tf.padTop + 14, Math.min(tf.padTop + tf.plotH - 14, pLine1.y - 13)),
+          state.L > state.optLmin + 1e-4 ? 'rgba(239,68,68,0.9)' : 'rgba(21,128,61,0.9)',
+          '#ffffff',
+          null,
+          'bold 10.5px Segoe UI, sans-serif'
+        );
+
+        ctxG.restore();
+      }
+
+      // ================== CẬP NHẬT BẢNG THÔNG SỐ UI ==================
+      function updateUI() {
+        const g = computeGeometry();
+
+        valTheta.textContent = `${state.thetaDeg.toFixed(1)}°`;
+        valLength.textContent = `${state.L.toFixed(2)} m`;
+        valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+
+        kpiTheta.textContent = `${state.thetaDeg.toFixed(2)}°`;
+        kpiTrig.textContent = `${g.s.toFixed(3)} / ${g.c.toFixed(3)}`;
+        kpiLmax.textContent = Number.isFinite(g.Lmax) ? `${g.Lmax.toFixed(2)} m` : '∞';
+        kpiLplate.textContent = `${state.L.toFixed(2)} m`;
+        kpiGlobalMin.textContent = `${state.optLmin.toFixed(2)} m`;
+        optSummaryBadge.textContent = `Cực tiểu: L_min = ${state.optLmin.toFixed(2).replace('.', ',')} m (tại ${state.optThetaDeg.toFixed(2).replace('.', ',')}°)`;
+
+        const margin = g.Lmax - state.L;
+        if (!Number.isFinite(margin)) {
+          kpiMargin.textContent = 'Rất rộng';
+          kpiMargin.style.color = 'var(--success)';
+        } else if (margin >= -1e-4) {
+          kpiMargin.textContent = `+${Math.max(0, margin).toFixed(2)} m`;
+          kpiMargin.style.color = 'var(--success)';
+        } else {
+          kpiMargin.textContent = `${margin.toFixed(2)} m`;
+          kpiMargin.style.color = 'var(--danger)';
+        }
+
+        if (g.colliding) {
+          statusPill.className = 'status-pill status-fail';
+          statusPill.textContent = `✕ BỊ KẸT TƯỜNG (vượt ${Math.abs(margin).toFixed(2)} m)`;
+        } else if (state.L > state.optLmin + 0.01) {
+          statusPill.className = 'status-pill status-ok';
+          statusPill.textContent = `✓ Lọt góc này (nhưng sẽ kẹt quanh ${state.optThetaDeg.toFixed(1)}°)`;
+        } else {
+          statusPill.className = 'status-pill status-ok';
+          statusPill.textContent = '✓ ĐI LỌT QUA KHÚC CUA';
+        }
+
+        tblCornerI.textContent = `(${state.a.toFixed(2)}; ${state.b.toFixed(2)}) m`;
+        tblPtA.textContent = `(${g.A.x.toFixed(2)}; ${g.A.y.toFixed(2)}) m`;
+        tblPtB.textContent = `(${g.B.x.toFixed(2)}; ${g.B.y.toFixed(2)}) m`;
+        tblP0Q0.textContent = Number.isFinite(g.P0Q0) ? `${g.P0Q0.toFixed(2)} m` : '∞';
+        tblCut.textContent = Number.isFinite(g.cutLen) ? `${g.cutLen.toFixed(2)} m` : '∞';
+      }
+
+      function renderAll() {
+        drawCorridor();
+        drawGraph();
+        updateUI();
+      }
+
+      // ================== VÒNG LẶP ANIMATION ==================
+      let lastTime = 0;
+      function animate(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+
+        if (state.playing) {
+          const degPerSec = 18 * state.speed;
+          state.thetaDeg += state.playDir * degPerSec * dt;
+          if (state.thetaDeg <= 0) {
+            state.thetaDeg = 0;
+            state.playDir = 1;
+          } else if (state.thetaDeg >= 90) {
+            state.thetaDeg = 90;
+            state.playDir = -1;
+          }
+          sliderTheta.value = state.thetaDeg.toFixed(1);
+          renderAll();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // ================== SỰ KIỆN ĐIỀU KHIỂN ==================
+      btnToggleMode.addEventListener('click', () => {
+        if (state.mode === 'realistic') {
+          state.mode = 'textbook';
+          body.classList.remove('mode-realistic');
+          body.classList.add('mode-textbook');
+          btnToggleMode.textContent = '🏭 Chuyển sang: Chân thực';
+          modeBadge.textContent = '📘 Chế độ: Sách giáo khoa';
+        } else {
+          state.mode = 'realistic';
+          body.classList.remove('mode-textbook');
+          body.classList.add('mode-realistic');
+          btnToggleMode.textContent = '📘 Chuyển sang: Sách giáo khoa';
+          modeBadge.textContent = '🏭 Chế độ: Chân thực';
+        }
+        renderAll();
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? '⏸ Tạm dừng' : '▶ Chạy mô phỏng';
+      });
+
+      btnCritical.addEventListener('click', () => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        state.thetaDeg = state.optThetaDeg;
+        sliderTheta.value = state.thetaDeg.toFixed(2);
+        renderAll();
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        state.a = 3.5;
+        state.b = 7.0;
+        state.w = 1.0;
+        inpA.value = '3.5';
+        inpB.value = '7.0';
+        inpW.value = '1.0';
+        computeOptimum();
+        state.L = 12.5;
+        state.thetaDeg = state.optThetaDeg;
+        state.speed = 1.0;
+        sliderLength.value = '12.5';
+        sliderTheta.value = state.thetaDeg.toFixed(2);
+        sliderSpeed.value = '1.0';
+        renderAll();
+      });
+
+      btnToggleSolution.addEventListener('click', () => {
+        const isShown = solutionSection.classList.toggle('visible');
+        btnToggleSolution.textContent = isShown ? '🙈 Ẩn Lời giải' : '📖 Xem Lời giải';
+        if (isShown) {
+          solutionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([solutionSection]);
+          }
+        }
+      });
+
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            btnFullscreen.textContent = '🗗 Thoát toàn màn hình';
+          } else {
+            await document.exitFullscreen();
+            btnFullscreen.textContent = '⛶ Toàn màn hình';
+          }
+        } catch (err) {
+          alert('Trình duyệt hiện tại không hỗ trợ hoặc đang chặn chế độ Toàn màn hình.');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+        setTimeout(renderAll, 80);
+      });
+
+      // Nút Thoát và đóng trình duyệt
+      btnExit.addEventListener('click', () => {
+        exitModalMsg.textContent = 'Bạn có chắc chắn muốn thoát mô phỏng và đóng cửa sổ/tab trình duyệt này không?';
+        exitModal.classList.add('open');
+      });
+
+      btnCancelExit.addEventListener('click', () => {
+        exitModal.classList.remove('open');
+      });
+
+      btnConfirmExit.addEventListener('click', () => {
+        window.open('', '_self');
+        window.close();
+        // Nếu trình duyệt chặn window.close() vì tab không mở từ script
+        setTimeout(() => {
+          exitModalMsg.textContent = 'Trình duyệt vì lý do bảo mật không cho phép trang tự đóng. Bạn hãy nhấn tổ hợp phím Ctrl + W (hoặc Alt + F4 / nút X của tab) để đóng nhé!';
+        }, 180);
+      });
+
+      // Sliders & Checkboxes
+      sliderTheta.addEventListener('input', (e) => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        state.thetaDeg = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      sliderLength.addEventListener('input', (e) => {
+        state.L = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      sliderSpeed.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+      });
+
+      chkHelpers.addEventListener('change', (e) => { state.showHelpers = e.target.checked; renderAll(); });
+      chkAxes.addEventListener('change', (e) => { state.showAxes = e.target.checked; renderAll(); });
+      chkLabels.addEventListener('change', (e) => { state.showLabels = e.target.checked; renderAll(); });
+
+      // Tùy chỉnh tham số a, b, w
+      function applyCustomParams() {
+        let a = parseFloat(inpA.value);
+        let b = parseFloat(inpB.value);
+        let w = parseFloat(inpW.value);
+        if (isNaN(a) || a < 1.2) a = 1.2;
+        if (isNaN(b) || b < 1.2) b = 1.2;
+        if (isNaN(w) || w < 0) w = 0;
+        const maxW = Math.min(a, b) - 0.2;
+        if (w > maxW) {
+          w = Math.max(0, Number(maxW.toFixed(1)));
+          inpW.value = w;
+        }
+        state.a = a;
+        state.b = b;
+        state.w = w;
+        computeOptimum();
+        // Điều chỉnh phạm vi thanh trượt L phù hợp
+        sliderLength.min = Math.max(2, Math.floor(state.optLmin * 0.4)).toFixed(1);
+        sliderLength.max = Math.ceil(state.optLmin * 1.35 + 2).toFixed(1);
+        state.L = Number(state.optLmin.toFixed(2));
+        sliderLength.value = state.L;
+        state.thetaDeg = state.optThetaDeg;
+        sliderTheta.value = state.thetaDeg.toFixed(1);
+        renderAll();
+      }
+
+      inpA.addEventListener('change', applyCustomParams);
+      inpB.addEventListener('change', applyCustomParams);
+      inpW.addEventListener('change', applyCustomParams);
+
+      btnRestoreDefaultParams.addEventListener('click', () => {
+        inpA.value = '3.5';
+        inpB.value = '7.0';
+        inpW.value = '1.0';
+        applyCustomParams();
+      });
+
+      // ================== TƯƠNG TÁC CHUỘT / CẢM ỨNG TRÊN CANVAS ==================
+      function getPointerPos(canvas, e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top, rect };
+      }
+
+      function updateThetaFromCorridorPointer(pos) {
+        const tf = getCorridorTransform(pos.rect.width, pos.rect.height);
+        const wpt = tf.toWorld(pos.x, pos.y);
+        // Góc hướng từ điểm tựa I(a, b) tới vị trí kéo chuột
+        const dx = wpt.x - state.a;
+        const dy = wpt.y - state.b;
+        let angDeg;
+        if (dx >= 0 && dy <= 0) {
+          angDeg = Math.atan2(-dy, dx) * 180 / Math.PI;
+        } else if (dx <= 0 && dy >= 0) {
+          angDeg = Math.atan2(dy, -dx) * 180 / Math.PI;
+        } else if (dx < 0 && dy < 0) {
+          angDeg = Math.atan2(-dy, -dx) * 180 / Math.PI;
+        } else {
+          angDeg = state.thetaDeg;
+        }
+        state.thetaDeg = Math.max(0, Math.min(90, angDeg));
+        sliderTheta.value = state.thetaDeg.toFixed(1);
+        renderAll();
+      }
+
+      corridorCanvas.addEventListener('pointerdown', (e) => {
+        state.draggingCorridor = true;
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        corridorCanvas.setPointerCapture(e.pointerId);
+        updateThetaFromCorridorPointer(getPointerPos(corridorCanvas, e));
+      });
+
+      corridorCanvas.addEventListener('pointermove', (e) => {
+        const pos = getPointerPos(corridorCanvas, e);
+        const tf = getCorridorTransform(pos.rect.width, pos.rect.height);
+        const wpt = tf.toWorld(pos.x, pos.y);
+        state.hoverWorld = wpt;
+        if (wpt.x >= 0 && wpt.y >= 0 && wpt.x <= tf.maxWorldX && wpt.y <= tf.maxWorldY) {
+          mouseCoordText.textContent = `Tọa độ con trỏ: (${wpt.x.toFixed(2)}; ${wpt.y.toFixed(2)}) m`;
+        } else {
+          mouseCoordText.textContent = 'Tọa độ con trỏ: (—, —) m';
+        }
+        if (state.draggingCorridor) {
+          updateThetaFromCorridorPointer(pos);
+        } else {
+          drawCorridor();
+        }
+      });
+
+      corridorCanvas.addEventListener('pointerup', () => { state.draggingCorridor = false; });
+      corridorCanvas.addEventListener('pointerleave', () => {
+        state.hoverWorld = null;
+        mouseCoordText.textContent = 'Tọa độ con trỏ: (—, —) m';
+        if (!state.draggingCorridor) drawCorridor();
+      });
+
+      // Tương tác trên đồ thị L(theta)
+      function updateThetaFromGraphPointer(pos) {
+        const tf = getGraphTransform(pos.rect.width, pos.rect.height);
+        state.thetaDeg = tf.toTheta(pos.x);
+        sliderTheta.value = state.thetaDeg.toFixed(1);
+        renderAll();
+      }
+
+      graphCanvas.addEventListener('pointerdown', (e) => {
+        state.draggingGraph = true;
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy mô phỏng';
+        graphCanvas.setPointerCapture(e.pointerId);
+        updateThetaFromGraphPointer(getPointerPos(graphCanvas, e));
+      });
+
+      graphCanvas.addEventListener('pointermove', (e) => {
+        if (state.draggingGraph) {
+          updateThetaFromGraphPointer(getPointerPos(graphCanvas, e));
+        }
+      });
+
+      graphCanvas.addEventListener('pointerup', () => { state.draggingGraph = false; });
+
+      // Resize observer
+      window.addEventListener('resize', renderAll);
+
+      // ================== KHỞI CHẠY BAN ĐẦU ==================
+      computeOptimum();
+      state.thetaDeg = state.optThetaDeg;
+      sliderTheta.value = state.thetaDeg.toFixed(2);
+      renderAll();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

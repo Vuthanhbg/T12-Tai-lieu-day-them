@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Câu 20 (Oxyz): Radar mặt cầu &amp; Cực trị T = MA + 2MB</title>
+
+  <!-- MathJax CDN hiển thị công thức toán học sắc nét -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      /* Chế độ Chân thực: Trung tâm điều khiển radar hàng không */
+      --bg-page: #0b1120;
+      --bg-card: #111c33;
+      --bg-card-alt: #182744;
+      --bg-input: #0b1326;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #263b5e;
+      --accent: #00e5ff;
+      --accent-hover: #06b6d4;
+      --accent-text: #04131c;
+      --secondary: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      --header-bg: linear-gradient(135deg, #13223f 0%, #0b1120 100%);
+      --badge-bg: rgba(0, 229, 255, 0.14);
+      --badge-text: #38bdf8;
+      --canvas-border: #2c4770;
+      --table-stripe: rgba(255, 255, 255, 0.03);
+    }
+
+    body.mode-textbook {
+      /* Chế độ Sách giáo khoa: GDPT 2018 */
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f1f5f9;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-text: #ffffff;
+      --secondary: #0369a1;
+      --success: #15803d;
+      --danger: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --header-bg: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      --badge-bg: #dbeafe;
+      --badge-text: #1e40af;
+      --canvas-border: #94a3b8;
+      --table-stripe: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* HEADER */
+    .header-card {
+      background: var(--header-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .header-card h1 {
+      font-size: clamp(1.18rem, 2.2vw, 1.62rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .problem-statement {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* CONTROLS */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-mode {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: var(--secondary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-tab-active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .spacer {
+      flex: 1;
+      min-width: 8px;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .slider-group {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      gap: 8px;
+    }
+
+    .slider-val {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--bg-input);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.84rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* SIMULATION SECTION */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .cam-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-optimal {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .status-normal {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--canvas-border);
+      background: #060c1a;
+    }
+
+    .canvas-wrap-3d {
+      aspect-ratio: 15 / 11;
+      min-height: 340px;
+      cursor: grab;
+    }
+
+    .canvas-wrap-3d:active {
+      cursor: grabbing;
+    }
+
+    .canvas-wrap-2d {
+      aspect-ratio: 11 / 11;
+      min-height: 340px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .canvas-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* INFO & METRICS */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-label {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kpi-box.highlight .kpi-value {
+      color: var(--accent);
+    }
+
+    .kpi-box.ratio-box .kpi-value {
+      color: var(--success);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--bg-card-alt);
+      font-weight: 700;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: var(--table-stripe);
+    }
+
+    .formula-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 0.94rem;
+    }
+
+    /* SOLUTION */
+    .solution-card {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .solution-card.visible {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .solution-step {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--secondary);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 15px;
+      font-size: 0.94rem;
+      overflow-x: auto;
+    }
+
+    .solution-step h3 {
+      font-size: 0.95rem;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    .final-answer-box {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1.5px solid var(--success);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    /* PEDAGOGY */
+    .pedagogy-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .pedagogy-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pedagogy-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .pedagogy-item details summary {
+      font-size: 0.83rem;
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .pedagogy-item details p {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* FOOTER */
+    footer.copyright-footer {
+      text-align: center;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* MODAL EXIT */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrap-3d {
+        aspect-ratio: 14 / 11;
+      }
+      .canvas-wrap-2d {
+        aspect-ratio: 15 / 11;
+        min-height: 290px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+        gap: 12px;
+      }
+      .btn {
+        font-size: 0.82rem;
+        padding: 8px 11px;
+      }
+      .canvas-wrap-3d {
+        min-height: 270px;
+      }
+    }
+  </style>
+</head>
+<body class="mode-realistic">
+  <div class="app-container">
+
+    <!-- 1. HEADER -->
+    <header class="header-card">
+      <div class="badge-row">
+        <span class="badge">📐 Toán 12 - GDPT 2018</span>
+        <span class="badge">🛰️ Hình học Oxyz &amp; Cực trị mặt cầu</span>
+        <span class="badge" id="modeBadge">📡 Chế độ: Chân thực (Radar 3D)</span>
+      </div>
+      <h1>Mô phỏng 3D: Thiết bị bay $M$ trên mặt cầu radar &amp; Cực trị $T = MA + 2MB$</h1>
+      <div class="problem-statement">
+        <strong>Câu 20.</strong> Trong một khu vực thử nghiệm hàng không có hệ trục tọa độ $Oxyz$ (đơn vị trên mỗi trục là kilômét, mặt đất là mặt phẳng $(Oxy)$, trục $Oz$ hướng lên trên), một trạm radar đặt trên đỉnh tháp tại $I(1; -2; 10)$ điều khiển một thiết bị bay $M$ luôn duy trì khoảng cách không đổi đến $I$ bằng $6\text{ km}$. Trên không gian thử nghiệm có hai trạm thu phát tín hiệu đặt tại $A(5; 6; 2)$ và $B(8; 3; 2)$. Biết chi phí năng lượng truyền dữ liệu từ thiết bị bay $M$ đồng thời đến hai trạm $A$ và $B$ được đánh giá bởi biểu thức $T = MA + 2MB$. Tính giá trị nhỏ nhất của $T$.
+      </div>
+    </header>
+
+    <!-- 2. SECTION ĐIỀU KHIỂN -->
+    <section class="controls-card" aria-label="Bảng điều khiển mô phỏng">
+      <div class="btn-toolbar">
+        <button id="btnToggleMode" class="btn btn-mode" type="button">
+          📘 Chuyển sang: Sách giáo khoa
+        </button>
+        <button id="btnPlayPause" class="btn btn-primary" type="button">
+          ▶ Chạy quỹ đạo bay
+        </button>
+        <button id="btnOptimal" class="btn btn-success" type="button" title="Đưa thiết bị bay M về đúng vị trí cực tiểu M0 trên đoạn KB">
+          🎯 Điểm tối ưu $M_0$ ($T_{\min}=18$)
+        </button>
+        <button id="btnReset" class="btn" type="button">
+          ↺ Đặt lại
+        </button>
+        <button id="btnToggleSolution" class="btn" type="button">
+          📖 Xem Lời giải
+        </button>
+        <div class="spacer"></div>
+        <button id="btnFullscreen" class="btn" type="button">
+          ⛶ Toàn màn hình
+        </button>
+        <button id="btnExit" class="btn btn-danger" type="button">
+          ✖ Thoát và đóng trình duyệt
+        </button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderPhi">Góc quay $\varphi$ trên đường tròn lớn mp $(IAB)$</label>
+            <span class="slider-val" id="valPhi">14.0°</span>
+          </div>
+          <input id="sliderPhi" type="range" min="-180" max="180" step="0.2" value="14.02" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderPsi">Độ lệch vĩ độ $\psi$ khỏi mp $(IAB)$</label>
+            <span class="slider-val" id="valPsi">0.0° (Thuộc IAB)</span>
+          </div>
+          <input id="sliderPsi" type="range" min="-85" max="85" step="0.5" value="0" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="sliderSpeed">Tốc độ thiết bị bay</label>
+            <span class="slider-val" id="valSpeed">1.0×</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkAuxK" checked />
+          Hiện điểm phụ $K(2;0;8)$, đoạn $KB$, $MK$ và tia $IA$
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkPlaneIAB" checked />
+          Hiện đường tròn lớn cắt mặt cầu bởi mp $(IAB)$
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkAxes" checked />
+          Hiện hệ trục $Oxyz$ &amp; mặt đất $(Oxy)$
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkLabels" checked />
+          Hiện nhãn tọa độ &amp; thông số khoảng cách
+        </label>
+      </div>
+    </section>
+
+    <!-- 3. SECTION MÔ PHỎNG (3D OXYZ + MẶT CẮT / ĐỒ THỊ) -->
+    <section class="sim-grid" aria-label="Khu vực mô phỏng trực quan 3D và 2D">
+      <!-- Canvas 1: Không gian 3D Oxyz -->
+      <div class="canvas-card">
+        <div class="canvas-card-header">
+          <div class="canvas-title">🌐 Không gian 3D $Oxyz$: Mặt cầu radar $(S)$ &amp; Thiết bị bay $M$</div>
+          <div class="cam-preset-row">
+            <button id="btnCam3D" class="btn btn-sm" type="button">Góc 3D chuẩn</button>
+            <button id="btnCamIAB" class="btn btn-sm" type="button">Thẳng góc mp $(IAB)$</button>
+            <button id="btnCamTop" class="btn btn-sm" type="button">Từ trên $(Oxy)$</button>
+          </div>
+        </div>
+        <div class="canvas-wrap canvas-wrap-3d">
+          <canvas id="scene3D"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span>💡 <strong>Tương tác 3D:</strong> Kéo chuột để xoay tự do 360°; lăn chuột để phóng to/thu nhỏ.</span>
+          <span id="statusPill" class="status-pill status-optimal">★ ĐẠT CỰC TIỂU: T = 18,00 (M ≡ M₀)</span>
+        </div>
+      </div>
+
+      <!-- Canvas 2: Mặt cắt phẳng (IAB) / Đồ thị T(phi) -->
+      <div class="canvas-card">
+        <div class="canvas-card-header">
+          <div class="canvas-title" id="rightPanelTitle">📐 Mặt cắt phẳng $(IAB)$: Chứng minh $MA = 2MK$</div>
+          <div class="cam-preset-row">
+            <button id="btnTabCross" class="btn btn-sm btn-tab-active" type="button">Mặt cắt $(IAB)$</button>
+            <button id="btnTabGraph" class="btn btn-sm" type="button">Đồ thị $T(\varphi)$</button>
+          </div>
+        </div>
+        <div class="canvas-wrap canvas-wrap-2d">
+          <canvas id="auxCanvas"></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span id="rightHintText">💡 <strong>Tương tác 2D:</strong> Kéo trực tiếp điểm <strong>$M$</strong> quanh đường tròn tâm $I$ để kiểm chứng $MA = 2MK$ và $MK + MB \ge KB = 9$.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SECTION THÔNG SỐ & CÔNG THỨC -->
+    <section class="info-grid" aria-label="Thông số và công thức toán học">
+      <!-- Bảng thông số thời gian thực -->
+      <div class="panel-card">
+        <h2>📊 Bảng thông số thời gian thực</h2>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Khoảng cách $MA$</span>
+            <span class="kpi-value" id="kpiMA">6.35 km</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Khoảng cách $MK$</span>
+            <span class="kpi-value" id="kpiMK">3.17 km</span>
+          </div>
+          <div class="kpi-box ratio-box">
+            <span class="kpi-label">Tỉ số bất biến $MA / MK$</span>
+            <span class="kpi-value" id="kpiRatio">2.0000</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Khoảng cách $MB$</span>
+            <span class="kpi-value" id="kpiMB">5.83 km</span>
+          </div>
+          <div class="kpi-box highlight">
+            <span class="kpi-label">Chi phí $T = MA + 2MB$</span>
+            <span class="kpi-value" id="kpiT">18.00</span>
+          </div>
+          <div class="kpi-box highlight">
+            <span class="kpi-label">Giá trị nhỏ nhất $T_{\min}$</span>
+            <span class="kpi-value" id="kpiTmin">18.00</span>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Đối tượng</th>
+              <th>Tọa độ / Giá trị</th>
+              <th>Ý nghĩa hình học trong $Oxyz$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Trạm radar $I$ &amp; bán kính $R$</td>
+              <td>$I(1;\; -2;\; 10)$, $R = 6\text{ km}$</td>
+              <td>Tâm và bán kính mặt cầu quỹ đạo $(S)$</td>
+            </tr>
+            <tr>
+              <td>Thiết bị bay $M$</td>
+              <td id="tblM">(4.12; 1.06; 5.88) km</td>
+              <td>Luôn thỏa $IM = 6\text{ km}$ (độ cao $z_M \in [4; 16]\text{ km}$)</td>
+            </tr>
+            <tr>
+              <td>Điểm phụ $K$ (nghịch đảo của $A$)</td>
+              <td>$K(2;\; 0;\; 8)$ ($IK = 3\text{ km}$)</td>
+              <td>Nằm trong $(S)$ với $\overrightarrow{IK} = \frac{1}{4}\overrightarrow{IA} \Rightarrow MA = 2MK$</td>
+            </tr>
+            <tr>
+              <td>Hai trạm $A$, $B$</td>
+              <td>$IA = 12\text{ km}$, $IB = \sqrt{138} \approx 11{,}75\text{ km}$</td>
+              <td>Cả hai trạm đều nằm ngoài mặt cầu $(S)$</td>
+            </tr>
+            <tr>
+              <td>Tổng $MK + MB$ so với $KB$</td>
+              <td id="tblInequality">9.00 ≥ 9.00 km</td>
+              <td>Đẳng thức xảy ra $\iff M \equiv M_0 \in KB \cap (S)$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Công thức và ý nghĩa từng biến -->
+      <div class="panel-card">
+        <h2>🧮 Mô hình toán học &amp; Kỹ thuật đổi điểm trên mặt cầu</h2>
+        <div class="formula-box">
+          Mặt cầu quỹ đạo của thiết bị bay $M$ là:
+          $$(S): (x - 1)^2 + (y + 2)^2 + (z - 10)^2 = 36 \quad (R = 6\text{ km}).$$
+          Vì $IA = 12 = 2R$, chọn điểm $K$ trên đoạn $IA$ sao cho $IK = \dfrac{R^2}{IA} = 3\text{ km}$ (tức $\overrightarrow{IK} = \dfrac{1}{4}\overrightarrow{IA}$). Khi đó với <strong>mọi</strong> $M \in (S)$:
+          $$\triangle IMK \sim \triangle IAM \text{ (c.g.c)} \implies \frac{MA}{MK} = \frac{IA}{IM} = 2 \iff MA = 2MK.$$
+          Từ đó quy bài toán về bất đẳng thức tam giác quen thuộc:
+          $$T = MA + 2MB = 2(MK + MB) \ge 2KB = 2 \cdot 9 = 18.$$
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ký hiệu</th>
+              <th>Đơn vị</th>
+              <th>Ý nghĩa đại lượng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$I(1;-2;10)$, $R=6$</td>
+              <td>km</td>
+              <td>Tọa độ đỉnh tháp radar và khoảng cách không đổi $IM$ của thiết bị bay</td>
+            </tr>
+            <tr>
+              <td>$A(5;6;2)$, $B(8;3;2)$</td>
+              <td>km</td>
+              <td>Tọa độ hai trạm thu phát tín hiệu trên khu vực thử nghiệm</td>
+            </tr>
+            <tr>
+              <td>$K(2;0;8)$</td>
+              <td>km</td>
+              <td>Điểm phụ cố định bên trong mặt cầu giúp chuyển $MA$ thành $2MK$</td>
+            </tr>
+            <tr>
+              <td>$\varphi,\; \psi$</td>
+              <td>độ</td>
+              <td>Kinh độ trên mặt phẳng $(IAB)$ và góc vĩ độ lệch khỏi mặt phẳng $(IAB)$</td>
+            </tr>
+            <tr>
+              <td>$T = MA + 2MB$</td>
+              <td>đv chi phí</td>
+              <td>Biểu thức đánh giá chi phí năng lượng truyền dữ liệu cần tìm GTNN</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. SECTION LỜI GIẢI CHI TIẾT (ẨN/HIỆN) -->
+    <section id="solutionSection" class="panel-card solution-card" aria-label="Lời giải chi tiết">
+      <h2>📖 Lời giải chi tiết (Chuẩn chương trình Toán 12 - GDPT 2018)</h2>
+
+      <div class="solution-step">
+        <h3>Bước 1: Xác định tập hợp điểm $M$ và vị trí tương đối của $A, B$</h3>
+        <p>
+          Thiết bị bay $M$ luôn cách $I(1; -2; 10)$ một khoảng không đổi bằng $R = 6\text{ km}$, nên $M$ thuộc mặt cầu $(S)$ tâm $I(1; -2; 10)$, bán kính $R = 6$.
+        </p>
+        <p style="margin-top:6px;">
+          Ta tính khoảng cách từ tâm $I$ đến hai trạm $A(5; 6; 2)$ và $B(8; 3; 2)$:
+          $$\overrightarrow{IA} = (4;\; 8;\; -8) \implies IA = \sqrt{4^2 + 8^2 + (-8)^2} = \sqrt{144} = 12 = 2R > R.$$
+          $$\overrightarrow{IB} = (7;\; 5;\; -8) \implies IB = \sqrt{7^2 + 5^2 + (-8)^2} = \sqrt{138} > 6 = R.$$
+          Vậy cả hai điểm $A$ và $B$ đều nằm ngoài mặt cầu $(S)$.
+        </p>
+      </div>
+
+      <div class="solution-step">
+        <h3>Bước 2: Chọn điểm phụ $K$ để khử hệ số bằng tam giác đồng dạng</h3>
+        <p>
+          Lấy điểm $K$ thuộc đoạn thẳng $IA$ sao cho $IK \cdot IA = R^2 \iff IK = \dfrac{6^2}{12} = 3$. Khi đó:
+          $$\overrightarrow{IK} = \frac{IK}{IA}\overrightarrow{IA} = \frac{1}{4}(4;\; 8;\; -8) = (1;\; 2;\; -2) \implies K(2;\; 0;\; 8).$$
+          Xét hai tam giác $\triangle IMK$ và $\triangle IAM$ (với $M \in (S)$ bất kỳ), ta có góc $\widehat{I}$ chung và:
+          $$\frac{IK}{IM} = \frac{3}{6} = \frac{1}{2}, \qquad \frac{IM}{IA} = \frac{6}{12} = \frac{1}{2} \implies \frac{IK}{IM} = \frac{IM}{IA}.$$
+          Suy ra $\triangle IMK \sim \triangle IAM$ (c.g.c), do đó với <strong>mọi</strong> điểm $M \in (S)$:
+          $$\frac{MK}{MA} = \frac{IM}{IA} = \frac{1}{2} \iff MA = 2MK.$$
+        </p>
+      </div>
+
+      <div class="solution-step">
+        <h3>Bước 3: Áp dụng bất đẳng thức tam giác và kiểm tra dấu bằng</h3>
+        <p>
+          Thay $MA = 2MK$ vào biểu thức $T$, ta được:
+          $$T = MA + 2MB = 2MK + 2MB = 2(MK + MB) \ge 2KB.$$
+          Tính độ dài đoạn thẳng $KB$ với $K(2; 0; 8)$ và $B(8; 3; 2)$:
+          $$\overrightarrow{KB} = (6;\; 3;\; -6) \implies KB = \sqrt{6^2 + 3^2 + (-6)^2} = \sqrt{81} = 9.$$
+          Suy ra $T \ge 2 \cdot 9 = 18$.
+        </p>
+        <p style="margin-top:6px;">
+          <strong>Kiểm tra điều kiện xảy ra dấu bằng:</strong> Vì $IK = 3 < R = 6$ ($K$ nằm trong mặt cầu $(S)$) và $IB = \sqrt{138} > 6$ ($B$ nằm ngoài mặt cầu $(S)$), nên đoạn thẳng $KB$ luôn cắt mặt cầu $(S)$ tại duy nhất một điểm $M_0$ (tọa độ gần đúng $M_0(4{,}12;\; 1{,}06;\; 5{,}88)$). Tại điểm $M_0$ này, ba điểm $K, M_0, B$ thẳng hàng theo thứ tự nên $M_0K + M_0B = KB = 9$, và $T$ đạt giá trị nhỏ nhất bằng $18$.
+        </p>
+      </div>
+
+      <div class="final-answer-box">
+        ✅ Đáp số: Giá trị nhỏ nhất của biểu thức $T = MA + 2MB$ là <strong>$T_{\min} = 18$</strong>.
+      </div>
+    </section>
+
+    <!-- 6. SECTION GỢI Ý SƯ PHẠM CHO GIÁO VIÊN -->
+    <section class="panel-card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2>👩‍🏫 Gợi ý câu hỏi thảo luận &amp; khai thác sư phạm trên lớp</h2>
+      <div class="pedagogy-list">
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 1 (Khám phá điểm bất biến): Kéo thanh trượt $\varphi$ và cả vĩ độ $\psi \neq 0^\circ$ để đưa thiết bị bay $M$ đi khắp mặt cầu 3D. Học sinh quan sát ô màu xanh "Tỉ số $MA / MK$" có điều gì đặc biệt?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Dù $M$ bay đến bất kỳ điểm nào trên toàn bộ mặt cầu $(S)$ trong không gian 3D, $MA$ và $MK$ cùng thay đổi liên tục nhưng tỉ số $MA / MK$ luôn giữ nguyên đúng bằng $2{,}0000$. Đó là vì cặp điểm nghịch đảo $(A, K)$ đối với mặt cầu $(S)$ thỏa mãn $IK \cdot IA = R^2$ (mặt cầu Apollonius).</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 2 (Tại sao hệ số trong $T = MA + 2MB$ lại "khớp đẹp" đến vậy?): Điều gì xảy ra nếu ta đặt điểm phụ trên tia $IB$ thay vì tia $IA$?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Vì $IA = 12 = 2R$ cho đúng tỉ số $\frac{IA}{R} = 2$, trùng khớp với tỉ số hệ số $1 : 2$ giữa $MA$ và $2MB$ nên ta rút được nhân tử chung $2(MK + MB)$. Trong khi đó $IB = \sqrt{138}$ không phải bội số đẹp của $R = 6$, chọn điểm phụ trên $IB$ sẽ cho tỉ số vô tỉ phức tạp hơn nhiều.</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 3 (Điều kiện xảy ra dấu bằng trong không gian): Vì sao nhất thiết phải kiểm tra $IK < R$ và $IB > R$ trước khi kết luận $\min(MK + MB) = KB$?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Chuyển Canvas phải sang tab <strong>"Mặt cắt $(IAB)$"</strong>. Nếu cả $K$ và $B$ cùng nằm trong hoặc cùng nằm ngoài mặt cầu $(S)$ (và đoạn $KB$ không cắt mặt cầu), thì không có điểm $M \in (S)$ nào nằm trên đoạn $KB$, nên dấu bằng $MK + MB = KB$ sẽ KHÔNG xảy ra! Chính vì $K$ ở trong và $B$ ở ngoài nên đoạn $KB$ chắc chắn xuyên qua mặt cầu tại duy nhất $M_0$.</p>
+          </details>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">Câu hỏi 4 (Liên hệ thực tế hàng không): Trong bài toán này, thiết bị bay $M$ tại vị trí tối ưu $M_0$ có bị chạm mặt đất $(Oxy)$ không? Vì sao?</div>
+          <details>
+            <summary>Xem gợi ý dẫn dắt</summary>
+            <p>Tâm radar ở độ cao $z_I = 10\text{ km}$ và bán kính bay $R = 6\text{ km}$, nên mọi điểm trên mặt cầu đều có độ cao $z_M \in [4;\; 16]\text{ km} > 0$, nằm hoàn toàn phía trên mặt đất $(Oxy)$. Tại điểm tối ưu $M_0$, thiết bị bay ở độ cao khoảng $5{,}88\text{ km}$.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CHÂN TRANG BẢN QUYỀN BẮT BUỘC -->
+  <footer class="copyright-footer">
+    © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+  </footer>
+
+  <!-- MODAL THOÁT -->
+  <div class="modal-backdrop" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Thoát mô phỏng</h3>
+      <p id="exitModalMsg" style="font-size:0.92rem; color: var(--text-muted);">
+        Bạn có chắc chắn muốn thoát mô phỏng và đóng cửa sổ/tab trình duyệt này không?
+      </p>
+      <div class="modal-actions">
+        <button id="btnCancelExit" class="btn" type="button">Ở lại</button>
+        <button id="btnConfirmExit" class="btn btn-danger" type="button">Đóng ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ================== HẰNG SỐ HÌNH HỌC BÀI TOÁN ==================
+      const I = { x: 1, y: -2, z: 10 };
+      const R = 6;
+      const A = { x: 5, y: 6, z: 2 };
+      const B = { x: 8, y: 3, z: 2 };
+      const K = { x: 2, y: 0, z: 8 }; // IK = (1/4)*IA
+
+      const vecSub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y, z: p.z - q.z });
+      const vecAdd = (p, q) => ({ x: p.x + q.x, y: p.y + q.y, z: p.z + q.z });
+      const vecScale = (v, s) => ({ x: v.x * s, y: v.y * s, z: v.z * s });
+      const vecDot = (u, v) => u.x * v.x + u.y * v.y + u.z * v.z;
+      const vecCross = (u, v) => ({
+        x: u.y * v.z - u.z * v.y,
+        y: u.z * v.x - u.x * v.z,
+        z: u.x * v.y - u.y * v.x
+      });
+      const vecLen = (v) => Math.hypot(v.x, v.y, v.z);
+      const vecNorm = (v) => {
+        const l = vecLen(v) || 1;
+        return vecScale(v, 1 / l);
+      };
+      const dist3D = (p, q) => vecLen(vecSub(p, q));
+
+      // Hệ cơ sở trực chuẩn (e1, e2, e3) của mặt phẳng (IAB)
+      const e1 = vecNorm(vecSub(A, I)); // dọc theo tia IA
+      const vB = vecSub(B, I);
+      const e2 = vecNorm(vecSub(vB, vecScale(e1, vecDot(vB, e1))));
+      const e3 = vecCross(e1, e2);
+
+      // Tọa độ 2D trong mặt phẳng (I; e1, e2)
+      function toPlane2D(P) {
+        const v = vecSub(P, I);
+        return { u: vecDot(v, e1), v: vecDot(v, e2) };
+      }
+
+      const A2 = toPlane2D(A); // (12, 0)
+      const K2 = toPlane2D(K); // (3, 0)
+      const B2 = toPlane2D(B); // (11, sqrt(17))
+
+      // Giao điểm tối ưu M0 = KB ∩ (S)
+      const dKB = vecSub(B, K);
+      const uKI = vecSub(K, I);
+      const qa = vecDot(dKB, dKB);
+      const qb = 2 * vecDot(uKI, dKB);
+      const qc = vecDot(uKI, uKI) - R * R;
+      const t0 = (-qb + Math.sqrt(qb * qb - 4 * qa * qc)) / (2 * qa);
+      const M0 = vecAdd(K, vecScale(dKB, t0));
+      const M0_2 = toPlane2D(M0);
+      const phiOptDeg = Math.atan2(M0_2.v, M0_2.u) * 180 / Math.PI; // ~14.024 deg
+
+      // ================== TRẠNG THÁI ỨNG DỤNG ==================
+      const state = {
+        mode: 'realistic',     // 'realistic' | 'textbook'
+        rightTab: 'cross',     // 'cross' | 'graph'
+        phiDeg: phiOptDeg,     // [-180, 180]
+        psiDeg: 0,             // [-85, 85]
+        playing: false,
+        speed: 1.0,
+        showAuxK: true,
+        showPlaneIAB: true,
+        showAxes: true,
+        showLabels: true,
+        // Camera 3D orbit quanh tâm cảnh
+        camYaw: -0.78,         // góc phương vị (rad)
+        camPitch: 0.36,        // góc cao (rad)
+        camZoom: 1.0,
+        camTarget: { x: 3.2, y: 1.0, z: 6.4 },
+        dragging3D: false,
+        dragStart: { x: 0, y: 0, yaw: 0, pitch: 0 },
+        draggingAux: false,
+        pulseTime: 0
+      };
+
+      // ================== DOM ELEMENTS ==================
+      const body = document.body;
+      const scene3D = document.getElementById('scene3D');
+      const auxCanvas = document.getElementById('auxCanvas');
+      const ctx3 = scene3D.getContext('2d');
+      const ctx2 = auxCanvas.getContext('2d');
+
+      const btnToggleMode = document.getElementById('btnToggleMode');
+      const modeBadge = document.getElementById('modeBadge');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnOptimal = document.getElementById('btnOptimal');
+      const btnReset = document.getElementById('btnReset');
+      const btnToggleSolution = document.getElementById('btnToggleSolution');
+      const solutionSection = document.getElementById('solutionSection');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnExit = document.getElementById('btnExit');
+
+      const btnCam3D = document.getElementById('btnCam3D');
+      const btnCamIAB = document.getElementById('btnCamIAB');
+      const btnCamTop = document.getElementById('btnCamTop');
+      const btnTabCross = document.getElementById('btnTabCross');
+      const btnTabGraph = document.getElementById('btnTabGraph');
+      const rightPanelTitle = document.getElementById('rightPanelTitle');
+      const rightHintText = document.getElementById('rightHintText');
+
+      const sliderPhi = document.getElementById('sliderPhi');
+      const sliderPsi = document.getElementById('sliderPsi');
+      const sliderSpeed = document.getElementById('sliderSpeed');
+      const valPhi = document.getElementById('valPhi');
+      const valPsi = document.getElementById('valPsi');
+      const valSpeed = document.getElementById('valSpeed');
+
+      const chkAuxK = document.getElementById('chkAuxK');
+      const chkPlaneIAB = document.getElementById('chkPlaneIAB');
+      const chkAxes = document.getElementById('chkAxes');
+      const chkLabels = document.getElementById('chkLabels');
+
+      const statusPill = document.getElementById('statusPill');
+      const kpiMA = document.getElementById('kpiMA');
+      const kpiMK = document.getElementById('kpiMK');
+      const kpiRatio = document.getElementById('kpiRatio');
+      const kpiMB = document.getElementById('kpiMB');
+      const kpiT = document.getElementById('kpiT');
+      const tblM = document.getElementById('tblM');
+      const tblInequality = document.getElementById('tblInequality');
+
+      const exitModal = document.getElementById('exitModal');
+      const exitModalMsg = document.getElementById('exitModalMsg');
+      const btnCancelExit = document.getElementById('btnCancelExit');
+      const btnConfirmExit = document.getElementById('btnConfirmExit');
+
+      // ================== TÍNH VỊ TRÍ ĐIỂM M & GIÁ TRỊ T ==================
+      function getPointM(phiDeg = state.phiDeg, psiDeg = state.psiDeg) {
+        const ph = phiDeg * Math.PI / 180;
+        const ps = psiDeg * Math.PI / 180;
+        const cPsi = Math.cos(ps);
+        const sPsi = Math.sin(ps);
+        const dir = vecAdd(
+          vecAdd(vecScale(e1, cPsi * Math.cos(ph)), vecScale(e2, cPsi * Math.sin(ph))),
+          vecScale(e3, sPsi)
+        );
+        return vecAdd(I, vecScale(dir, R));
+      }
+
+      function computeMetrics(phiDeg = state.phiDeg, psiDeg = state.psiDeg) {
+        const M = getPointM(phiDeg, psiDeg);
+        const MA = dist3D(M, A);
+        const MB = dist3D(M, B);
+        const MK = dist3D(M, K);
+        const T = MA + 2 * MB;
+        return { M, MA, MB, MK, T, ratio: MA / MK, sumMKB: MK + MB };
+      }
+
+      // ================== TIỆN ÍCH VẼ CHUNG ==================
+      function resizeCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const cw = Math.max(200, Math.round(rect.width * dpr));
+        const ch = Math.max(200, Math.round(rect.height * dpr));
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        return { width: rect.width, height: rect.height, dpr };
+      }
+
+      function drawArrow2D(ctx, x1, y1, x2, y2, color, lw = 1.6, head = 8) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - 0.36), y2 - head * Math.sin(ang - 0.36));
+        ctx.lineTo(x2 - head * Math.cos(ang + 0.36), y2 - head * Math.sin(ang + 0.36));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPill(ctx, text, x, y, bg, fg, border = null, font = 'bold 11.5px Segoe UI, sans-serif') {
+        ctx.save();
+        ctx.font = font;
+        const tw = ctx.measureText(text).width;
+        const bw = tw + 12;
+        const bh = 18;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 5);
+        ctx.fill();
+        if (border) {
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      // ================== ENGINE 3D (PHÉP CHIẾU PHỐI CẢNH) ==================
+      function makeCamera3D(cssW, cssH) {
+        const yaw = state.camYaw;
+        const pitch = state.camPitch;
+        const dist = 36 / state.camZoom;
+        const target = state.camTarget;
+
+        // Vị trí mắt camera trên mặt cầu quanh target (trục Oz hướng lên)
+        const eye = {
+          x: target.x + dist * Math.cos(pitch) * Math.cos(yaw),
+          y: target.y + dist * Math.cos(pitch) * Math.sin(yaw),
+          z: target.z + dist * Math.sin(pitch)
+        };
+
+        const forward = vecNorm(vecSub(target, eye));
+        let worldUp = { x: 0, y: 0, z: 1 };
+        if (Math.abs(vecDot(forward, worldUp)) > 0.995) {
+          worldUp = { x: 0, y: 1, z: 0 };
+        }
+        const right = vecNorm(vecCross(forward, worldUp));
+        const up = vecCross(right, forward);
+
+        const focal = Math.min(cssW, cssH) * 1.15;
+        const cx = cssW * 0.5;
+        const cy = cssH * 0.52;
+
+        return {
+          eye, forward, right, up, focal, cx, cy,
+          project(P) {
+            const rel = vecSub(P, eye);
+            const depth = vecDot(rel, forward);
+            if (depth <= 0.5) return null;
+            const px = vecDot(rel, right);
+            const py = vecDot(rel, up);
+            const scale = focal / depth;
+            return { x: cx + px * scale, y: cy - py * scale, depth, scale };
+          }
+        };
+      }
+
+      function drawSeg3D(ctx, cam, P1, P2, color, lw = 1.8, dash = []) {
+        const s1 = cam.project(P1);
+        const s2 = cam.project(P2);
+        if (!s1 || !s2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCircle3D(ctx, cam, center, radius, uAxis, vAxis, color, lw = 1.2, dash = [], steps = 72) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          const pt = vecAdd(center, vecAdd(vecScale(uAxis, radius * Math.cos(a)), vecScale(vAxis, radius * Math.sin(a))));
+          const sp = cam.project(pt);
+          if (sp) {
+            if (!started) { ctx.moveTo(sp.x, sp.y); started = true; }
+            else { ctx.lineTo(sp.x, sp.y); }
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ================== VẼ SCENE 3D OXYZ ==================
+      function drawScene3D() {
+        const { width: W, height: H, dpr } = resizeCanvas(scene3D);
+        ctx3.save();
+        ctx3.scale(dpr, dpr);
+
+        const isReal = state.mode === 'realistic';
+        const cam = makeCamera3D(W, H);
+        const m = computeMetrics();
+        const isOpt = Math.abs(m.T - 18) < 0.04;
+
+        // 1. NỀN BẦU TRỜI / TRANG SÁCH
+        if (isReal) {
+          const sky = ctx3.createRadialGradient(W * 0.5, H * 0.4, 30, W * 0.5, H * 0.5, W * 0.85);
+          sky.addColorStop(0, '#0f223d');
+          sky.addColorStop(0.6, '#091426');
+          sky.addColorStop(1, '#050a14');
+          ctx3.fillStyle = sky;
+          ctx3.fillRect(0, 0, W, H);
+        } else {
+          ctx3.fillStyle = '#ffffff';
+          ctx3.fillRect(0, 0, W, H);
+        }
+
+        // 2. MẶT ĐẤT (Oxy) & LƯỚI TỌA ĐỘ
+        if (state.showAxes) {
+          const gMinX = -4, gMaxX = 12;
+          const gMinY = -8, gMaxY = 10;
+
+          // Tấm mặt đất bán trong suốt
+          const gc1 = cam.project({ x: gMinX, y: gMinY, z: 0 });
+          const gc2 = cam.project({ x: gMaxX, y: gMinY, z: 0 });
+          const gc3 = cam.project({ x: gMaxX, y: gMaxY, z: 0 });
+          const gc4 = cam.project({ x: gMinX, y: gMaxY, z: 0 });
+          if (gc1 && gc2 && gc3 && gc4) {
+            ctx3.save();
+            ctx3.beginPath();
+            ctx3.moveTo(gc1.x, gc1.y);
+            ctx3.lineTo(gc2.x, gc2.y);
+            ctx3.lineTo(gc3.x, gc3.y);
+            ctx3.lineTo(gc4.x, gc4.y);
+            ctx3.closePath();
+            ctx3.fillStyle = isReal ? 'rgba(15, 39, 64, 0.55)' : 'rgba(226, 232, 240, 0.42)';
+            ctx3.fill();
+            ctx3.restore();
+          }
+
+          // Lưới chia 2km trên mặt đất (Oxy)
+          const gridCol = isReal ? 'rgba(56, 189, 248, 0.14)' : 'rgba(148, 163, 184, 0.36)';
+          for (let gx = gMinX; gx <= gMaxX; gx += 2) {
+            drawSeg3D(ctx3, cam, { x: gx, y: gMinY, z: 0 }, { x: gx, y: gMaxY, z: 0 }, gridCol, 0.85);
+          }
+          for (let gy = gMinY; gy <= gMaxY; gy += 2) {
+            drawSeg3D(ctx3, cam, { x: gMinX, y: gy, z: 0 }, { x: gMaxX, y: gy, z: 0 }, gridCol, 0.85);
+          }
+
+          // Các trục tọa độ Ox, Oy, Oz
+          const axCol = isReal ? '#94a3b8' : '#0f172a';
+          const sO = cam.project({ x: 0, y: 0, z: 0 });
+          const sX = cam.project({ x: 12.5, y: 0, z: 0 });
+          const sY = cam.project({ x: 0, y: 10.5, z: 0 });
+          const sZ = cam.project({ x: 0, y: 0, z: 17.2 });
+          if (sO && sX) {
+            drawArrow2D(ctx3, sO.x, sO.y, sX.x, sX.y, isReal ? '#f87171' : '#0f172a', 1.8, 8);
+            ctx3.fillStyle = isReal ? '#fca5a5' : '#0f172a';
+            ctx3.font = 'bold 12px Segoe UI, sans-serif';
+            ctx3.fillText('x', sX.x + 6, sX.y + 4);
+          }
+          if (sO && sY) {
+            drawArrow2D(ctx3, sO.x, sO.y, sY.x, sY.y, isReal ? '#4ade80' : '#0f172a', 1.8, 8);
+            ctx3.fillStyle = isReal ? '#86efac' : '#0f172a';
+            ctx3.font = 'bold 12px Segoe UI, sans-serif';
+            ctx3.fillText('y', sY.x + 6, sY.y + 4);
+          }
+          if (sO && sZ) {
+            drawArrow2D(ctx3, sO.x, sO.y, sZ.x, sZ.y, isReal ? '#60a5fa' : '#0f172a', 1.8, 8);
+            ctx3.fillStyle = isReal ? '#93c5fd' : '#0f172a';
+            ctx3.font = 'bold 12px Segoe UI, sans-serif';
+            ctx3.fillText('z (km)', sZ.x + 6, sZ.y - 4);
+          }
+          if (sO && state.showLabels) {
+            ctx3.fillStyle = axCol;
+            ctx3.font = 'bold 11.5px Segoe UI, sans-serif';
+            ctx3.fillText('O', sO.x - 12, sO.y + 12);
+          }
+        }
+
+        // 3. THÁP RADAR TỪ MẶT ĐẤT LÊN I(1,-2,10) & CHÂN THÁP TRẠM A, B
+        const Iground = { x: I.x, y: I.y, z: 0 };
+        const Aground = { x: A.x, y: A.y, z: 0 };
+        const Bground = { x: B.x, y: B.y, z: 0 };
+        const Mground = { x: m.M.x, y: m.M.y, z: 0 };
+
+        if (isReal) {
+          // Chân tháp radar kiểu giàn thép tại I
+          drawSeg3D(ctx3, cam, Iground, I, '#64748b', 3.4);
+          drawSeg3D(ctx3, cam, { x: I.x - 0.8, y: I.y, z: 0 }, I, 'rgba(148, 163, 184, 0.5)', 1.2);
+          drawSeg3D(ctx3, cam, { x: I.x + 0.8, y: I.y, z: 0 }, I, 'rgba(148, 163, 184, 0.5)', 1.2);
+          // Cột trạm phát A, B
+          drawSeg3D(ctx3, cam, Aground, A, '#f59e0b', 2.4);
+          drawSeg3D(ctx3, cam, Bground, B, '#f59e0b', 2.4);
+          // Đường gióng độ cao thiết bị bay M xuống mặt đất
+          drawSeg3D(ctx3, cam, Mground, m.M, 'rgba(0, 229, 255, 0.3)', 1.1, [4, 4]);
+        } else {
+          drawSeg3D(ctx3, cam, Iground, I, '#94a3b8', 1.1, [4, 4]);
+          drawSeg3D(ctx3, cam, Aground, A, '#94a3b8', 1.0, [3, 4]);
+          drawSeg3D(ctx3, cam, Bground, B, '#94a3b8', 1.0, [3, 4]);
+        }
+
+        // 4. MẶT CẦU QUỸ ĐẠO (S) TÂM I, BÁN KÍNH R = 6
+        const sI = cam.project(I);
+        if (sI) {
+          const rPx = (R / sI.depth) * cam.focal;
+          // Hiệu ứng khối cầu mềm
+          ctx3.save();
+          const sphGrad = ctx3.createRadialGradient(
+            sI.x - rPx * 0.3, sI.y - rPx * 0.3, rPx * 0.08,
+            sI.x, sI.y, rPx
+          );
+          if (isReal) {
+            sphGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+            sphGrad.addColorStop(0.7, 'rgba(14, 165, 233, 0.09)');
+            sphGrad.addColorStop(1, 'rgba(56, 189, 248, 0.26)');
+          } else {
+            sphGrad.addColorStop(0, 'rgba(37, 99, 235, 0.04)');
+            sphGrad.addColorStop(0.8, 'rgba(37, 99, 235, 0.08)');
+            sphGrad.addColorStop(1, 'rgba(37, 99, 235, 0.14)');
+          }
+          ctx3.fillStyle = sphGrad;
+          ctx3.beginPath();
+          ctx3.arc(sI.x, sI.y, rPx, 0, Math.PI * 2);
+          ctx3.fill();
+          ctx3.strokeStyle = isReal ? 'rgba(56, 189, 248, 0.55)' : '#1d4ed8';
+          ctx3.lineWidth = isReal ? 1.5 : 1.7;
+          ctx3.stroke();
+          ctx3.restore();
+
+          // Các vòng kinh tuyến / vĩ tuyến của mặt cầu (S)
+          const wireCol = isReal ? 'rgba(56, 189, 248, 0.22)' : 'rgba(59, 130, 246, 0.28)';
+          drawCircle3D(ctx3, cam, I, R, { x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, wireCol, 1.0, [4, 4]);
+          drawCircle3D(ctx3, cam, I, R, { x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, wireCol, 0.9, [4, 4]);
+          drawCircle3D(ctx3, cam, I, R, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }, wireCol, 0.9, [4, 4]);
+        }
+
+        // Đường tròn lớn giao tuyến của (S) với mặt phẳng (IAB)
+        if (state.showPlaneIAB) {
+          drawCircle3D(
+            ctx3, cam, I, R, e1, e2,
+            isReal ? 'rgba(250, 204, 21, 0.72)' : '#7c3aed',
+            1.8, [6, 4]
+          );
+        }
+
+        // 5. ĐƯỜNG PHỤ K(2;0;8), IA, IM, MK, KB
+        if (state.showAuxK) {
+          // Đoạn IA (đi qua K)
+          drawSeg3D(ctx3, cam, I, A, isReal ? 'rgba(148, 163, 184, 0.55)' : '#64748b', 1.3, [5, 4]);
+          // Đoạn KB (chứa điểm tối ưu M0)
+          drawSeg3D(ctx3, cam, K, B, isReal ? '#22c55e' : '#15803d', 2.0, [7, 4]);
+          // Đoạn MK
+          drawSeg3D(ctx3, cam, m.M, K, isReal ? '#c084fc' : '#9333ea', 1.8, [5, 3]);
+        }
+        // Bán kính IM
+        drawSeg3D(ctx3, cam, I, m.M, isReal ? 'rgba(56, 189, 248, 0.75)' : '#0284c7', 1.5, [4, 3]);
+
+        // 6. HAI ĐƯỜNG TÍN HIỆU MA VÀ MB
+        drawSeg3D(ctx3, cam, m.M, A, isReal ? '#38bdf8' : '#1d4ed8', 2.4);
+        drawSeg3D(ctx3, cam, m.M, B, isReal ? '#f59e0b' : '#dc2626', 2.8);
+
+        // Hiệu ứng sóng xung truyền dữ liệu từ M đến A, B ở chế độ Chân thực
+        if (isReal) {
+          const frac = (state.pulseTime * 0.65) % 1;
+          const pA = vecAdd(m.M, vecScale(vecSub(A, m.M), frac));
+          const pB = vecAdd(m.M, vecScale(vecSub(B, m.M), frac));
+          const spA = cam.project(pA);
+          const spB = cam.project(pB);
+          if (spA) {
+            ctx3.fillStyle = '#e0f2fe';
+            ctx3.beginPath(); ctx3.arc(spA.x, spA.y, 3.5, 0, Math.PI * 2); ctx3.fill();
+          }
+          if (spB) {
+            ctx3.fillStyle = '#fef3c7';
+            ctx3.beginPath(); ctx3.arc(spB.x, spB.y, 4.2, 0, Math.PI * 2); ctx3.fill();
+          }
+        }
+
+        // 7. VẼ CÁC ĐIỂM ĐẶC BIỆT (SẮP XẾP THEO ĐỘ SÂU ĐỂ HIỂN THỊ CHUẨN 3D)
+        const pointsToDraw = [
+          { P: I, name: 'I(1;-2;10)', short: 'I', color: isReal ? '#38bdf8' : '#0f172a', r: 5.5, ox: 0, oy: -16 },
+          { P: A, name: 'A(5;6;2)', short: 'A', color: isReal ? '#38bdf8' : '#1d4ed8', r: 5.5, ox: 0, oy: 16 },
+          { P: B, name: 'B(8;3;2)', short: 'B', color: isReal ? '#f59e0b' : '#dc2626', r: 6.0, ox: 0, oy: 16 },
+          { P: m.M, name: `M (T=${m.T.toFixed(2).replace('.', ',')})`, short: 'M', color: isOpt ? '#22c55e' : '#f43f5e', r: 7.0, ox: 0, oy: -18, isM: true }
+        ];
+        if (state.showAuxK) {
+          pointsToDraw.push({ P: K, name: 'K(2;0;8)', short: 'K', color: '#a855f7', r: 5.2, ox: -28, oy: -10 });
+          pointsToDraw.push({ P: M0, name: 'M₀', short: 'M₀', color: '#22c55e', r: 4.5, ox: 18, oy: -10 });
+        }
+
+        const projected = pointsToDraw
+          .map(item => ({ ...item, sp: cam.project(item.P) }))
+          .filter(item => item.sp !== null)
+          .sort((a, b) => b.sp.depth - a.sp.depth);
+
+        projected.forEach(item => {
+          const { sp } = item;
+          ctx3.save();
+          if (item.isM && isReal) {
+            // Vòng sáng radar quanh thiết bị bay M
+            ctx3.strokeStyle = isOpt ? 'rgba(34, 197, 94, 0.55)' : 'rgba(244, 63, 94, 0.55)';
+            ctx3.lineWidth = 2;
+            ctx3.beginPath();
+            ctx3.arc(sp.x, sp.y, item.r + 5 + Math.sin(state.pulseTime * 5) * 2, 0, Math.PI * 2);
+            ctx3.stroke();
+          }
+          ctx3.fillStyle = item.color;
+          ctx3.beginPath();
+          ctx3.arc(sp.x, sp.y, item.r, 0, Math.PI * 2);
+          ctx3.fill();
+          ctx3.strokeStyle = '#ffffff';
+          ctx3.lineWidth = 1.8;
+          ctx3.stroke();
+
+          if (state.showLabels) {
+            drawPill(
+              ctx3,
+              item.name,
+              sp.x + item.ox,
+              sp.y + item.oy,
+              isReal ? 'rgba(11, 17, 32, 0.88)' : 'rgba(255, 255, 255, 0.94)',
+              isReal ? '#f8fafc' : item.color,
+              item.color,
+              'bold 11px Segoe UI, sans-serif'
+            );
+          }
+          ctx3.restore();
+        });
+
+        ctx3.restore();
+      }
+
+      // ================== VẼ CANVAS PHẢI: TAB 1 - MẶT CẮT PHẲNG (IAB) ==================
+      function getCrossTransform(cssW, cssH) {
+        // Phạm vi 2D trong hệ (I; e1, e2): u in [-7, 13.5], v in [-7, 7.5]
+        const uMin = -7.2, uMax = 13.8;
+        const vMin = -7.2, vMax = 7.6;
+        const pad = 28;
+        const scale = Math.min((cssW - 2 * pad) / (uMax - uMin), (cssH - 2 * pad) / (vMax - vMin));
+        const ox = cssW * 0.5 - ((uMin + uMax) * 0.5) * scale;
+        const oy = cssH * 0.5 + ((vMin + vMax) * 0.5) * scale;
+        return {
+          scale, ox, oy,
+          toScreen(u, v) { return { x: ox + u * scale, y: oy - v * scale }; },
+          toPlane(sx, sy) { return { u: (sx - ox) / scale, v: (oy - sy) / scale }; }
+        };
+      }
+
+      function drawCrossSection() {
+        const { width: W, height: H, dpr } = resizeCanvas(auxCanvas);
+        ctx2.save();
+        ctx2.scale(dpr, dpr);
+
+        const isReal = state.mode === 'realistic';
+        const tf = getCrossTransform(W, H);
+        const m = computeMetrics();
+        const isOpt = Math.abs(m.T - 18) < 0.04;
+
+        // Hình chiếu của M lên mặt phẳng (IAB) để hiển thị rõ khi psi != 0
+        const ph = state.phiDeg * Math.PI / 180;
+        const M2 = { u: R * Math.cos(ph), v: R * Math.sin(ph) };
+
+        // 1. Nền
+        ctx2.fillStyle = isReal ? '#0c1629' : '#ffffff';
+        ctx2.fillRect(0, 0, W, H);
+
+        // Lưới nhẹ
+        ctx2.save();
+        ctx2.strokeStyle = isReal ? 'rgba(148, 163, 184, 0.12)' : '#f1f5f9';
+        ctx2.lineWidth = 1;
+        for (let u = -6; u <= 14; u += 2) {
+          const p1 = tf.toScreen(u, -8), p2 = tf.toScreen(u, 8);
+          ctx2.beginPath(); ctx2.moveTo(p1.x, p1.y); ctx2.lineTo(p2.x, p2.y); ctx2.stroke();
+        }
+        for (let v = -6; v <= 8; v += 2) {
+          const p1 = tf.toScreen(-8, v), p2 = tf.toScreen(14, v);
+          ctx2.beginPath(); ctx2.moveTo(p1.x, p1.y); ctx2.lineTo(p2.x, p2.y); ctx2.stroke();
+        }
+        ctx2.restore();
+
+        const sI = tf.toScreen(0, 0);
+        const sK = tf.toScreen(K2.u, K2.v);
+        const sA = tf.toScreen(A2.u, A2.v);
+        const sB = tf.toScreen(B2.u, B2.v);
+        const sM0 = tf.toScreen(M0_2.u, M0_2.v);
+        const sM = tf.toScreen(M2.u, M2.v);
+
+        // 2. Đường tròn giao tuyến (I, R = 6)
+        ctx2.save();
+        ctx2.fillStyle = isReal ? 'rgba(56, 189, 248, 0.10)' : 'rgba(37, 99, 235, 0.06)';
+        ctx2.strokeStyle = isReal ? '#38bdf8' : '#1d4ed8';
+        ctx2.lineWidth = 2.2;
+        ctx2.beginPath();
+        ctx2.arc(sI.x, sI.y, R * tf.scale, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.stroke();
+        ctx2.restore();
+
+        // 3. Tô nhẹ hai tam giác đồng dạng IMK và IAM
+        if (state.showAuxK) {
+          ctx2.save();
+          ctx2.fillStyle = isReal ? 'rgba(168, 85, 247, 0.18)' : 'rgba(147, 51, 234, 0.12)';
+          ctx2.beginPath();
+          ctx2.moveTo(sI.x, sI.y); ctx2.lineTo(sM.x, sM.y); ctx2.lineTo(sK.x, sK.y);
+          ctx2.closePath();
+          ctx2.fill();
+          ctx2.restore();
+        }
+
+        // 4. Các đoạn thẳng hình học
+        const drawLine = (p1, p2, col, lw = 1.8, dash = []) => {
+          ctx2.save();
+          ctx2.strokeStyle = col;
+          ctx2.lineWidth = lw;
+          ctx2.setLineDash(dash);
+          ctx2.beginPath();
+          ctx2.moveTo(p1.x, p1.y); ctx2.lineTo(p2.x, p2.y);
+          ctx2.stroke();
+          ctx2.restore();
+        };
+
+        // Tia IA
+        drawLine(sI, sA, isReal ? '#94a3b8' : '#475569', 1.6, [5, 4]);
+        // Bán kính IM
+        drawLine(sI, sM, isReal ? '#38bdf8' : '#0284c7', 1.7);
+        // Đoạn KB (tối ưu)
+        if (state.showAuxK) {
+          drawLine(sK, sB, isReal ? '#22c55e' : '#15803d', 2.2, [7, 4]);
+          drawLine(sM, sK, isReal ? '#c084fc' : '#9333ea', 2.0, [5, 3]);
+        }
+        // Hai đoạn MA, MB
+        drawLine(sM, sA, isReal ? '#38bdf8' : '#1d4ed8', 2.4);
+        drawLine(sM, sB, isReal ? '#f59e0b' : '#dc2626', 2.6);
+
+        // 5. Nhãn kích thước quan trọng
+        if (state.showLabels) {
+          drawPill(ctx2, 'IK=3', (sI.x + sK.x) / 2, sI.y + 16,
+            isReal ? 'rgba(15,23,42,0.9)' : '#f8fafc', isReal ? '#c084fc' : '#7e22ce', null, 'bold 10.5px Consolas, monospace');
+          drawPill(ctx2, 'IA=12', (sK.x + sA.x) / 2 + 8, sI.y + 16,
+            isReal ? 'rgba(15,23,42,0.9)' : '#f8fafc', isReal ? '#cbd5e1' : '#334155', null, 'bold 10.5px Consolas, monospace');
+          drawPill(ctx2, 'R=6', (sI.x + sM.x) / 2 - 14, (sI.y + sM.y) / 2,
+            isReal ? 'rgba(15,23,42,0.9)' : '#f8fafc', isReal ? '#38bdf8' : '#0369a1', null, 'bold 10.5px Consolas, monospace');
+          drawPill(ctx2, `MA=${m.MA.toFixed(2)}`, (sM.x + sA.x) / 2, (sM.y + sA.y) / 2 - 10,
+            isReal ? 'rgba(15,23,42,0.9)' : '#eff6ff', isReal ? '#38bdf8' : '#1d4ed8', null, 'bold 10.5px Consolas, monospace');
+          drawPill(ctx2, `MB=${m.MB.toFixed(2)}`, (sM.x + sB.x) / 2, (sM.y + sB.y) / 2 - 12,
+            isReal ? 'rgba(15,23,42,0.9)' : '#fef2f2', isReal ? '#fbbf24' : '#dc2626', null, 'bold 10.5px Consolas, monospace');
+          if (state.showAuxK) {
+            drawPill(ctx2, `MK=${m.MK.toFixed(2)}`, (sM.x + sK.x) / 2 - 18, (sM.y + sK.y) / 2 + 12,
+              isReal ? 'rgba(15,23,42,0.9)' : '#faf5ff', isReal ? '#c084fc' : '#7e22ce', null, 'bold 10.5px Consolas, monospace');
+          }
+        }
+
+        // 6. Các điểm I, K, A, B, M0, M
+        const drawDot = (sp, label, color, ox, oy, rad = 5.5) => {
+          ctx2.save();
+          ctx2.fillStyle = color;
+          ctx2.beginPath(); ctx2.arc(sp.x, sp.y, rad, 0, Math.PI * 2); ctx2.fill();
+          ctx2.strokeStyle = '#ffffff'; ctx2.lineWidth = 1.8; ctx2.stroke();
+          drawPill(ctx2, label, sp.x + ox, sp.y + oy,
+            isReal ? 'rgba(11,17,32,0.9)' : '#ffffff', isReal ? '#f8fafc' : color, color, 'bold 11.5px Segoe UI, sans-serif');
+          ctx2.restore();
+        };
+
+        drawDot(sI, 'I', isReal ? '#38bdf8' : '#0f172a', -14, -12, 5.5);
+        if (state.showAuxK) {
+          drawDot(sK, 'K', '#a855f7', 0, -16, 5.5);
+          drawDot(sM0, 'M₀', '#22c55e', 16, 14, 4.8);
+        }
+        drawDot(sA, 'A', isReal ? '#38bdf8' : '#1d4ed8', 14, 12, 5.8);
+        drawDot(sB, 'B', isReal ? '#f59e0b' : '#dc2626', 14, -12, 6.0);
+        drawDot(sM, 'M', isOpt ? '#22c55e' : '#f43f5e', -16, -16, 7.2);
+
+        // Chú thích đẳng thức nổi bật ở góc trên
+        const eqText = Math.abs(state.psiDeg) < 0.2
+          ? `MA = 2·MK | T = 2(MK + MB) = ${m.T.toFixed(2).replace('.', ',')} ≥ 2·KB = 18`
+          : `Đang lệch mp (IAB) góc ψ=${state.psiDeg.toFixed(1)}° → T = ${m.T.toFixed(2).replace('.', ',')} > 18`;
+        drawPill(ctx2, eqText, W * 0.5, 18,
+          isOpt ? 'rgba(21, 128, 61, 0.92)' : (isReal ? 'rgba(30, 41, 59, 0.92)' : '#eff6ff'),
+          isOpt ? '#ffffff' : (isReal ? '#38bdf8' : '#1e40af'),
+          isOpt ? '#22c55e' : (isReal ? '#38bdf8' : '#1d4ed8'),
+          'bold 11.5px Segoe UI, sans-serif'
+        );
+
+        ctx2.restore();
+      }
+
+      // ================== VẼ CANVAS PHẢI: TAB 2 - ĐỒ THỊ T(φ) ==================
+      function getGraphTransform(cssW, cssH) {
+        const padLeft = 50, padRight = 20, padTop = 30, padBottom = 40;
+        const plotW = Math.max(80, cssW - padLeft - padRight);
+        const plotH = Math.max(80, cssH - padTop - padBottom);
+        const xMin = -180, xMax = 180;
+        const yMin = 15, yMax = 58;
+        return {
+          padLeft, padRight, padTop, padBottom, plotW, plotH, xMin, xMax, yMin, yMax,
+          toScreen(ph, tv) {
+            return {
+              x: padLeft + ((ph - xMin) / (xMax - xMin)) * plotW,
+              y: padTop + plotH - ((tv - yMin) / (yMax - yMin)) * plotH
+            };
+          },
+          toPhi(sx) {
+            const frac = (sx - padLeft) / plotW;
+            return Math.max(-180, Math.min(180, xMin + frac * (xMax - xMin)));
+          }
+        };
+      }
+
+      function drawGraphT() {
+        const { width: W, height: H, dpr } = resizeCanvas(auxCanvas);
+        ctx2.save();
+        ctx2.scale(dpr, dpr);
+
+        const isReal = state.mode === 'realistic';
+        const tf = getGraphTransform(W, H);
+        const m = computeMetrics();
+        const isOpt = Math.abs(m.T - 18) < 0.04;
+
+        ctx2.fillStyle = isReal ? '#0c1629' : '#ffffff';
+        ctx2.fillRect(0, 0, W, H);
+
+        const gridCol = isReal ? 'rgba(148, 163, 184, 0.16)' : '#e2e8f0';
+        const axisCol = isReal ? '#cbd5e1' : '#0f172a';
+        const txtCol = isReal ? '#cbd5e1' : '#334155';
+
+        // Lưới
+        ctx2.save();
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        for (let ph = -120; ph <= 120; ph += 60) {
+          const p1 = tf.toScreen(ph, tf.yMin), p2 = tf.toScreen(ph, tf.yMax);
+          ctx2.beginPath(); ctx2.moveTo(p1.x, p1.y); ctx2.lineTo(p2.x, p2.y); ctx2.stroke();
+        }
+        for (let y = 20; y <= 55; y += 5) {
+          const p1 = tf.toScreen(tf.xMin, y), p2 = tf.toScreen(tf.xMax, y);
+          ctx2.beginPath(); ctx2.moveTo(p1.x, p1.y); ctx2.lineTo(p2.x, p2.y); ctx2.stroke();
+        }
+        ctx2.restore();
+
+        // Đường chuẩn T_min = 18
+        const p18L = tf.toScreen(tf.xMin, 18), p18R = tf.toScreen(tf.xMax, 18);
+        ctx2.save();
+        ctx2.strokeStyle = '#22c55e';
+        ctx2.lineWidth = 1.5;
+        ctx2.setLineDash([6, 4]);
+        ctx2.beginPath(); ctx2.moveTo(p18L.x, p18L.y); ctx2.lineTo(p18R.x, p18R.y); ctx2.stroke();
+        ctx2.restore();
+
+        // Đường cong T(phi, psi = 0) tham chiếu
+        if (Math.abs(state.psiDeg) > 0.5) {
+          ctx2.save();
+          ctx2.strokeStyle = isReal ? 'rgba(148, 163, 184, 0.35)' : '#cbd5e1';
+          ctx2.lineWidth = 1.6;
+          ctx2.setLineDash([4, 4]);
+          ctx2.beginPath();
+          for (let ph = -180; ph <= 180; ph += 2) {
+            const tv = computeMetrics(ph, 0).T;
+            const sp = tf.toScreen(ph, tv);
+            if (ph === -180) ctx2.moveTo(sp.x, sp.y); else ctx2.lineTo(sp.x, sp.y);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+        }
+
+        // Đường cong T(phi) tại vĩ độ psi hiện tại
+        ctx2.save();
+        ctx2.strokeStyle = isReal ? '#38bdf8' : '#1d4ed8';
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (let ph = -180; ph <= 180; ph += 1.5) {
+          const tv = computeMetrics(ph, state.psiDeg).T;
+          const sp = tf.toScreen(ph, tv);
+          if (ph === -180) ctx2.moveTo(sp.x, sp.y); else ctx2.lineTo(sp.x, sp.y);
+        }
+        ctx2.stroke();
+        ctx2.restore();
+
+        // Điểm cực tiểu toàn cục (phiOptDeg, 18)
+        const sMin = tf.toScreen(phiOptDeg, 18);
+        ctx2.fillStyle = '#22c55e';
+        ctx2.beginPath(); ctx2.arc(sMin.x, sMin.y, 5.5, 0, Math.PI * 2); ctx2.fill();
+        ctx2.strokeStyle = '#ffffff'; ctx2.lineWidth = 1.5; ctx2.stroke();
+        drawPill(ctx2, `T_min = 18 (φ₀ ≈ 14,0°)`, sMin.x + 28, sMin.y + 19,
+          isReal ? 'rgba(21,128,61,0.28)' : '#dcfce7', isReal ? '#4ade80' : '#15803d', '#22c55e', 'bold 10.5px Segoe UI, sans-serif');
+
+        // Điểm động hiện tại
+        const sCur = tf.toScreen(state.phiDeg, m.T);
+        ctx2.save();
+        ctx2.strokeStyle = isOpt ? 'rgba(34,197,94,0.65)' : 'rgba(244,63,94,0.55)';
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath(); ctx2.moveTo(sCur.x, tf.padTop); ctx2.lineTo(sCur.x, tf.padTop + tf.plotH); ctx2.stroke();
+        ctx2.fillStyle = isOpt ? '#22c55e' : '#f43f5e';
+        ctx2.beginPath(); ctx2.arc(sCur.x, sCur.y, 6.8, 0, Math.PI * 2); ctx2.fill();
+        ctx2.strokeStyle = '#ffffff'; ctx2.lineWidth = 2; ctx2.stroke();
+        ctx2.restore();
+
+        // Trục tọa độ đồ thị
+        const pBL = tf.toScreen(tf.xMin, tf.yMin);
+        const pBR = tf.toScreen(tf.xMax, tf.yMin);
+        const pTL = tf.toScreen(tf.xMin, tf.yMax);
+        drawArrow2D(ctx2, pBL.x, pBL.y, pBR.x + 10, pBR.y, axisCol, 1.7, 8);
+        drawArrow2D(ctx2, pBL.x, pBL.y, pTL.x, pTL.y - 10, axisCol, 1.7, 8);
+
+        ctx2.fillStyle = txtCol;
+        ctx2.font = '10.5px Consolas, monospace';
+        ctx2.textAlign = 'center';
+        ctx2.textBaseline = 'top';
+        for (let ph = -180; ph <= 180; ph += 60) {
+          const p = tf.toScreen(ph, tf.yMin);
+          ctx2.fillText(`${ph}°`, p.x, p.y + 6);
+        }
+        ctx2.textAlign = 'right';
+        ctx2.textBaseline = 'middle';
+        for (let y = 20; y <= 55; y += 5) {
+          const p = tf.toScreen(tf.xMin, y);
+          ctx2.fillText(String(y), p.x - 7, p.y);
+        }
+
+        ctx2.font = 'bold 12px Segoe UI, sans-serif';
+        ctx2.fillStyle = axisCol;
+        ctx2.textAlign = 'right';
+        ctx2.textBaseline = 'top';
+        ctx2.fillText('φ (độ)', pBR.x + 12, pBR.y + 20);
+        ctx2.textAlign = 'left';
+        ctx2.textBaseline = 'bottom';
+        ctx2.fillText('T = MA + 2MB', pTL.x + 8, pTL.y - 4);
+
+        ctx2.restore();
+      }
+
+      // ================== CẬP NHẬT UI ==================
+      function updateUI() {
+        const m = computeMetrics();
+        const isOpt = Math.abs(m.T - 18) < 0.04;
+
+        valPhi.textContent = `${state.phiDeg.toFixed(1)}°`;
+        valPsi.textContent = Math.abs(state.psiDeg) < 0.1
+          ? '0.0° (Thuộc IAB)'
+          : `${state.psiDeg > 0 ? '+' : ''}${state.psiDeg.toFixed(1)}°`;
+        valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+
+        kpiMA.textContent = `${m.MA.toFixed(2)} km`;
+        kpiMK.textContent = `${m.MK.toFixed(2)} km`;
+        kpiRatio.textContent = `${m.ratio.toFixed(4)}`;
+        kpiMB.textContent = `${m.MB.toFixed(2)} km`;
+        kpiT.textContent = `${m.T.toFixed(2)}`;
+
+        tblM.textContent = `(${m.M.x.toFixed(2)}; ${m.M.y.toFixed(2)}; ${m.M.z.toFixed(2)}) km`;
+        tblInequality.textContent = `${m.sumMKB.toFixed(2)} ≥ 9.00 km (T = ${(2 * m.sumMKB).toFixed(2)})`;
+
+        if (isOpt) {
+          statusPill.className = 'status-pill status-optimal';
+          statusPill.textContent = `★ ĐẠT CỰC TIỂU: T = ${m.T.toFixed(2).replace('.', ',')} (M ≡ M₀)`;
+        } else {
+          statusPill.className = 'status-pill status-normal';
+          statusPill.textContent = `T = ${m.T.toFixed(2).replace('.', ',')} (cao hơn min +${(m.T - 18).toFixed(2).replace('.', ',')})`;
+        }
+      }
+
+      function renderAll() {
+        drawScene3D();
+        if (state.rightTab === 'cross') drawCrossSection();
+        else drawGraphT();
+        updateUI();
+      }
+
+      // ================== ANIMATION LOOP ==================
+      let lastTs = 0;
+      function animate(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        state.pulseTime += dt;
+        let needRender = state.mode === 'realistic';
+
+        if (state.playing) {
+          state.phiDeg += 38 * state.speed * dt;
+          if (state.phiDeg > 180) state.phiDeg -= 360;
+          sliderPhi.value = state.phiDeg.toFixed(1);
+          needRender = true;
+        }
+
+        if (needRender) renderAll();
+        requestAnimationFrame(animate);
+      }
+
+      // ================== SỰ KIỆN ĐIỀU KHIỂN ==================
+      btnToggleMode.addEventListener('click', () => {
+        if (state.mode === 'realistic') {
+          state.mode = 'textbook';
+          body.classList.remove('mode-realistic');
+          body.classList.add('mode-textbook');
+          btnToggleMode.textContent = '📡 Chuyển sang: Chân thực';
+          modeBadge.textContent = '📘 Chế độ: Sách giáo khoa';
+        } else {
+          state.mode = 'realistic';
+          body.classList.remove('mode-textbook');
+          body.classList.add('mode-realistic');
+          btnToggleMode.textContent = '📘 Chuyển sang: Sách giáo khoa';
+          modeBadge.textContent = '📡 Chế độ: Chân thực (Radar 3D)';
+        }
+        renderAll();
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? '⏸ Tạm dừng' : '▶ Chạy quỹ đạo bay';
+      });
+
+      btnOptimal.addEventListener('click', () => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy quỹ đạo bay';
+        state.phiDeg = phiOptDeg;
+        state.psiDeg = 0;
+        sliderPhi.value = state.phiDeg.toFixed(2);
+        sliderPsi.value = '0';
+        renderAll();
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy quỹ đạo bay';
+        state.phiDeg = phiOptDeg;
+        state.psiDeg = 0;
+        state.speed = 1.0;
+        state.camYaw = -0.78;
+        state.camPitch = 0.36;
+        state.camZoom = 1.0;
+        sliderPhi.value = state.phiDeg.toFixed(2);
+        sliderPsi.value = '0';
+        sliderSpeed.value = '1.0';
+        renderAll();
+      });
+
+      btnToggleSolution.addEventListener('click', () => {
+        const isShown = solutionSection.classList.toggle('visible');
+        btnToggleSolution.textContent = isShown ? '🙈 Ẩn Lời giải' : '📖 Xem Lời giải';
+        if (isShown) {
+          solutionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([solutionSection]);
+          }
+        }
+      });
+
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            btnFullscreen.textContent = '🗗 Thoát toàn màn hình';
+          } else {
+            await document.exitFullscreen();
+            btnFullscreen.textContent = '⛶ Toàn màn hình';
+          }
+        } catch (err) {
+          alert('Trình duyệt hiện tại không hỗ trợ hoặc đang chặn chế độ Toàn màn hình.');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+        setTimeout(renderAll, 80);
+      });
+
+      btnExit.addEventListener('click', () => {
+        exitModalMsg.textContent = 'Bạn có chắc chắn muốn thoát mô phỏng và đóng cửa sổ/tab trình duyệt này không?';
+        exitModal.classList.add('open');
+      });
+      btnCancelExit.addEventListener('click', () => exitModal.classList.remove('open'));
+      btnConfirmExit.addEventListener('click', () => {
+        window.open('', '_self');
+        window.close();
+        setTimeout(() => {
+          exitModalMsg.textContent = 'Trình duyệt vì lý do bảo mật không cho phép trang tự đóng. Bạn hãy nhấn Ctrl + W (hoặc Alt + F4 / nút X của tab) để đóng nhé!';
+        }, 180);
+      });
+
+      // Camera presets 3D
+      btnCam3D.addEventListener('click', () => {
+        state.camYaw = -0.78;
+        state.camPitch = 0.36;
+        state.camZoom = 1.0;
+        renderAll();
+      });
+
+      btnCamIAB.addEventListener('click', () => {
+        // Hướng nhìn dọc theo pháp tuyến e3 của mp (IAB)
+        state.camYaw = Math.atan2(-e3.y, -e3.x);
+        state.camPitch = Math.asin(Math.max(-0.98, Math.min(0.98, -e3.z)));
+        state.camZoom = 1.12;
+        renderAll();
+      });
+
+      btnCamTop.addEventListener('click', () => {
+        state.camYaw = -Math.PI / 2;
+        state.camPitch = 1.48;
+        state.camZoom = 1.0;
+        renderAll();
+      });
+
+      // Tabs Canvas phải
+      btnTabCross.addEventListener('click', () => {
+        state.rightTab = 'cross';
+        btnTabCross.classList.add('btn-tab-active');
+        btnTabGraph.classList.remove('btn-tab-active');
+        rightPanelTitle.textContent = '📐 Mặt cắt phẳng (IAB): Chứng minh MA = 2MK';
+        rightHintText.innerHTML = '💡 <strong>Tương tác 2D:</strong> Kéo trực tiếp điểm <strong>M</strong> quanh đường tròn tâm I để kiểm chứng MA = 2MK và MK + MB ≥ KB = 9.';
+        renderAll();
+      });
+
+      btnTabGraph.addEventListener('click', () => {
+        state.rightTab = 'graph';
+        btnTabGraph.classList.add('btn-tab-active');
+        btnTabCross.classList.remove('btn-tab-active');
+        rightPanelTitle.textContent = '📈 Đồ thị hàm số chi phí T(φ) = MA + 2MB';
+        rightHintText.innerHTML = '💡 <strong>Tương tác đồ thị:</strong> Nhấn hoặc kéo ngang trên đồ thị để dịch chuyển góc quay φ và quan sát điểm cực tiểu T_min = 18.';
+        renderAll();
+      });
+
+      // Sliders & Checkboxes
+      sliderPhi.addEventListener('input', (e) => {
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy quỹ đạo bay';
+        state.phiDeg = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      sliderPsi.addEventListener('input', (e) => {
+        state.psiDeg = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      sliderSpeed.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        valSpeed.textContent = `${state.speed.toFixed(1)}×`;
+      });
+
+      chkAuxK.addEventListener('change', (e) => { state.showAuxK = e.target.checked; renderAll(); });
+      chkPlaneIAB.addEventListener('change', (e) => { state.showPlaneIAB = e.target.checked; renderAll(); });
+      chkAxes.addEventListener('change', (e) => { state.showAxes = e.target.checked; renderAll(); });
+      chkLabels.addEventListener('change', (e) => { state.showLabels = e.target.checked; renderAll(); });
+
+      // ================== TƯƠNG TÁC CHUỘT 3D & 2D ==================
+      scene3D.addEventListener('pointerdown', (e) => {
+        state.dragging3D = true;
+        scene3D.setPointerCapture(e.pointerId);
+        state.dragStart = { x: e.clientX, y: e.clientY, yaw: state.camYaw, pitch: state.camPitch };
+      });
+
+      scene3D.addEventListener('pointermove', (e) => {
+        if (!state.dragging3D) return;
+        const dx = e.clientX - state.dragStart.x;
+        const dy = e.clientY - state.dragStart.y;
+        state.camYaw = state.dragStart.yaw - dx * 0.0085;
+        state.camPitch = Math.max(-1.45, Math.min(1.5, state.dragStart.pitch + dy * 0.0085));
+        renderAll();
+      });
+
+      scene3D.addEventListener('pointerup', () => { state.dragging3D = false; });
+
+      scene3D.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 0.92 : 1.09;
+        state.camZoom = Math.max(0.55, Math.min(2.4, state.camZoom * factor));
+        renderAll();
+      }, { passive: false });
+
+      function handleAuxPointer(e) {
+        const rect = auxCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        if (state.rightTab === 'cross') {
+          const tf = getCrossTransform(rect.width, rect.height);
+          const pt = tf.toPlane(sx, sy);
+          state.phiDeg = Math.atan2(pt.v, pt.u) * 180 / Math.PI;
+        } else {
+          const tf = getGraphTransform(rect.width, rect.height);
+          state.phiDeg = tf.toPhi(sx);
+        }
+        sliderPhi.value = state.phiDeg.toFixed(1);
+        renderAll();
+      }
+
+      auxCanvas.addEventListener('pointerdown', (e) => {
+        state.draggingAux = true;
+        state.playing = false;
+        btnPlayPause.textContent = '▶ Chạy quỹ đạo bay';
+        auxCanvas.setPointerCapture(e.pointerId);
+        handleAuxPointer(e);
+      });
+
+      auxCanvas.addEventListener('pointermove', (e) => {
+        if (state.draggingAux) handleAuxPointer(e);
+      });
+
+      auxCanvas.addEventListener('pointerup', () => { state.draggingAux = false; });
+
+      window.addEventListener('resize', renderAll);
+
+      // ================== KHỞI CHẠY ==================
+      sliderPhi.value = phiOptDeg.toFixed(2);
+      renderAll();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
